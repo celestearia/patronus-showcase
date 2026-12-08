@@ -1,0 +1,7651 @@
+:root {
+  color-scheme: dark;
+  --bg: oklch(0.15 0.01 260);
+  --surface: oklch(0.185 0.013 260);
+  --surface-raised: oklch(0.225 0.015 260);
+  --overlay: oklch(0.255 0.016 260);
+  --border: oklch(0.32 0.017 260);
+  --text: oklch(0.95 0.006 260);
+  --text-strong: oklch(0.98 0.006 250);
+  --text-muted: oklch(0.7 0.014 260);
+  --accent: oklch(0.64 0.14 245);
+  --accent-text: oklch(0.78 0.11 235);
+  --accent-fg: oklch(0.16 0.03 260);
+  --info: oklch(0.8 0.11 216);
+  --warn: oklch(0.8 0.13 80);
+  --ok: oklch(0.74 0.13 150);
+  --danger: oklch(0.68 0.17 25);
+  /* Curated reticle drawn over a real, cited manual figure (spike 18) — the component-locator box + label. */
+  --reticle: var(--accent-text);
+  --font-sans: "IBM Plex Sans", -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --dur-quick: 140ms;
+  --dur-base: 200ms;
+  --dur-panel: 300ms;
+  --radius-sm: 8px;
+  --radius-md: 10px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-pill: 999px;
+  --glass-blur: 14px;
+  --frame-tint: color-mix(in oklch, var(--bg) 62%, transparent);
+  /* Layer-5 spacing scale (4px grid + 2px sub-grid). Consume these — never raw px. */
+  --sp-1: 2px;
+  --sp-2: 4px;
+  --sp-3: 8px;
+  --sp-4: 12px;
+  --sp-5: 16px;
+  --sp-6: 20px;
+  --sp-7: 24px;
+  --sp-8: 32px;
+  --sp-9: 40px;
+  --sp-10: 48px;
+  --sp-11: 56px;
+  --sp-12: 64px;
+  /* Semantic z-ladder (modal backdrop/surface sit below the existing toast=700 / tooltip=600). */
+  --z-scrim: 500;
+  --z-sheet: 510;
+  --z-popover: 650; /* anchored floating surfaces (header reveal dropdowns, citation popovers): above the menu band (600), below toasts (700) */
+  --z-lightbox: 720; /* figure viewer: a user-opened, focused modal — above content, menus and toasts */
+  /* Admin operator accent (cyan-steel, deliberately low-chroma) — the only trio that swaps between
+     the Chat (azure) and Admin surfaces (palette.md: two surfaces, two accents, one language). */
+  --admin-accent: oklch(0.7 0.085 200);
+  --admin-accent-text: oklch(0.8 0.07 205);
+  --admin-accent-fg: oklch(0.16 0.03 220);
+}
+
+/* Operator surface remaps only the accent trio; every other token (bg/surface/text/state) is shared. */
+[data-surface="admin"] {
+  --accent: var(--admin-accent);
+  --accent-text: var(--admin-accent-text);
+  --accent-fg: var(--admin-accent-fg);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  min-width: 320px;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Scrollbars: a Patronus. A thin, translucent wisp of the surface accent (azure in Chat, cyan-steel
+   in Admin — it rides --accent), tapered at both ends by a vertical gradient so it reads as a trail
+   of light rather than a bar, and glowing a shade brighter the moment you grab it.
+
+   Firefox gets the two-value standard syntax. Blink/WebKit deliberately IGNORE the ::-webkit-scrollbar
+   pseudo-elements on any element where the standard `scrollbar-width`/`scrollbar-color` are in effect
+   (and they inherit), so we scope the standard props out of Chromium via @supports and paint the full
+   wisp with the pseudo-elements there instead — otherwise Chrome falls back to a plain overlay bar. */
+html {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in oklch, var(--accent) 55%, var(--surface)) transparent;
+}
+
+@supports selector(::-webkit-scrollbar) {
+  /* Chromium/WebKit: relinquish the standard props so the pseudo-elements below take over. */
+  html {
+    scrollbar-width: auto;
+    scrollbar-color: auto;
+  }
+
+  ::-webkit-scrollbar {
+    width: 11px;
+    height: 11px;
+  }
+
+  ::-webkit-scrollbar-track,
+  ::-webkit-scrollbar-corner {
+    background: transparent;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    border: 3px solid transparent;
+    border-radius: var(--radius-pill);
+    background-clip: padding-box;
+    /* Faint base keeps a short thumb grabbable; the gradient adds the tapered glow over it. */
+    background-color: color-mix(in oklch, var(--accent) 24%, transparent);
+    background-image: linear-gradient(
+      to bottom,
+      transparent,
+      color-mix(in oklch, var(--accent) 55%, transparent) 16%,
+      color-mix(in oklch, var(--accent-text) 78%, transparent) 50%,
+      color-mix(in oklch, var(--accent) 55%, transparent) 84%,
+      transparent
+    );
+    transition: background-color var(--dur-base) var(--ease-out);
+  }
+
+  ::-webkit-scrollbar-thumb:hover,
+  ::-webkit-scrollbar-thumb:active {
+    background-color: color-mix(in oklch, var(--accent) 40%, transparent);
+    background-image: linear-gradient(
+      to bottom,
+      transparent,
+      color-mix(in oklch, var(--accent) 72%, transparent) 10%,
+      color-mix(in oklch, var(--accent-text) 96%, transparent) 50%,
+      color-mix(in oklch, var(--accent) 72%, transparent) 90%,
+      transparent
+    );
+  }
+
+  /* Reduced transparency: drop the wisp illusion for a solid, dependable thumb. */
+  @media (prefers-reduced-transparency: reduce) {
+    ::-webkit-scrollbar-thumb {
+      background-color: color-mix(in oklch, var(--accent) 70%, var(--surface));
+      background-image: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    ::-webkit-scrollbar-thumb {
+      transition: none;
+    }
+  }
+}
+
+/* Firefox reduced-transparency: solidify the thumb colour. */
+@media (prefers-reduced-transparency: reduce) {
+  html {
+    scrollbar-color: color-mix(in oklch, var(--accent) 70%, var(--surface)) transparent;
+  }
+}
+
+/* Backgrounded tab: App.tsx toggles `.app-hidden` on <html> from the Page Visibility API. Pausing all
+   animation makes a hidden Patronus session ~free — no ambient tick, so the isolated glass backdrop-filter
+   never re-composites. Scoped to the hidden state, so it can never affect a visible frame. */
+html.app-hidden *,
+html.app-hidden *::before,
+html.app-hidden *::after {
+  animation-play-state: paused !important;
+}
+
+button,
+textarea {
+  font: inherit;
+}
+
+button {
+  color: inherit;
+}
+
+button:focus-visible,
+textarea:focus-visible,
+.inline-entity:focus-visible {
+  outline: 2px solid var(--accent-text);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+svg {
+  display: block;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.app-shell {
+  height: 100%;
+}
+
+.canvas {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  background:
+    radial-gradient(1200px 800px at 16% -5%, oklch(0.28 0.06 263), transparent 60%),
+    radial-gradient(1000px 700px at 100% 40%, oklch(0.26 0.05 216), transparent 60%),
+    var(--bg);
+}
+
+.blob {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(80px);
+}
+
+.b1 {
+  width: 500px;
+  height: 500px;
+  left: -60px;
+  top: -90px;
+  background: oklch(0.56 0.14 250);
+  opacity: 0.5;
+}
+
+.b2 {
+  width: 560px;
+  height: 560px;
+  right: -150px;
+  top: 8%;
+  background: oklch(0.64 0.13 216);
+  opacity: 0.4;
+}
+
+.b3 {
+  width: 420px;
+  height: 420px;
+  left: 40%;
+  bottom: -170px;
+  background: oklch(0.52 0.16 285);
+  opacity: 0.4;
+}
+
+.frame {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  height: 100%;
+  flex-direction: column;
+  background: var(--frame-tint);
+  /* isolate the backdrop-filter into its own compositing context so the blur rasterizes once and is cached,
+     instead of recomputing every frame the always-on ambient animations (shimmer/pulse) churn the compositor
+     — the single biggest idle-CPU win on this full-height glass panel. See go-vs-python note / perf pass. */
+  isolation: isolate;
+  backdrop-filter: blur(var(--glass-blur)) saturate(1.6) brightness(1.06);
+}
+
+.top {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--sp-4);
+  padding: var(--sp-4) var(--sp-6);
+}
+
+/* Title lockup: the ollama runtime pill sits tight to the brand on one baseline, reading as a quiet
+   companion to "Patronus." rather than a free-floating control. */
+.brand-lockup {
+  display: inline-flex;
+  flex: none;
+  /* Center the wordmark against the status pill. Baseline-aligning a plain h1 to a bordered, padded
+     pill lines up their text baselines, which drops the pill's box below the wordmark. */
+  align-items: center;
+  gap: var(--sp-3);
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  margin: 0;
+  color: var(--text-strong);
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0;
+  line-height: 1.55;
+}
+
+.brand-mark {
+  flex: none;
+  color: var(--accent-text);
+}
+/* The brand lockup opens the user guide. It inherits every type property from .brand so the heading looks
+   exactly as it did before it became activatable; only the hover/focus affordance is new. */
+.brand-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: var(--sp-1) var(--sp-2);
+  margin: calc(-1 * var(--sp-1)) calc(-1 * var(--sp-2));
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  cursor: pointer;
+  transition: background var(--dur-quick) var(--ease-out);
+}
+
+.brand-btn:hover { background: var(--surface-raised); }
+
+@media (pointer: coarse) {
+  .brand-btn { min-height: 44px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .brand-btn { transition: none; }
+}
+
+
+.brand .dot {
+  color: var(--accent-text);
+}
+
+.runtime-pill {
+  display: inline-flex;
+  min-height: 24px;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: var(--sp-2) 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  background: color-mix(in oklch, var(--surface-raised) 72%, transparent);
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.runtime-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--text-muted);
+}
+
+.runtime-pill.online {
+  color: var(--ok);
+  border-color: color-mix(in oklch, var(--ok) 32%, var(--border));
+  background: color-mix(in oklch, var(--ok) 10%, transparent);
+}
+
+.runtime-pill.online .runtime-dot {
+  background: var(--ok);
+}
+
+.runtime-pill.degraded {
+  color: var(--warn);
+  border-color: color-mix(in oklch, var(--warn) 32%, var(--border));
+  background: color-mix(in oklch, var(--warn) 10%, transparent);
+}
+
+.runtime-pill.degraded .runtime-dot {
+  background: var(--warn);
+}
+
+.runtime-pill.offline {
+  color: var(--danger);
+  border-color: color-mix(in oklch, var(--danger) 32%, var(--border));
+  background: color-mix(in oklch, var(--danger) 10%, transparent);
+}
+
+.runtime-pill.offline .runtime-dot {
+  background: var(--danger);
+}
+
+.runtime-pill.checking .runtime-dot {
+  background: var(--info);
+}
+
+.shell {
+  --edge: 20px;
+  --bottom: 16px;
+  --panel-gap: 10px;
+  --hist-space: 40%;
+  --panel-space: max(35%, calc(280px + var(--edge)));
+  --chat-width: min(calc(100% - (var(--edge) * 2)), 920px);
+  --chat-left: calc((100% - var(--chat-width)) / 2);
+  --chat-right: auto;
+  --chat-resolved-width: var(--chat-width);
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  padding: 0;
+}
+
+.shell.hist {
+  --chat-left: calc(var(--hist-space) + var(--panel-gap));
+  --chat-right: auto;
+  --chat-resolved-width: min(var(--chat-width), calc(100% - var(--chat-left) - var(--edge)));
+}
+
+.shell.panel {
+  --chat-right: calc(var(--panel-space) + var(--panel-gap));
+  --chat-left: auto;
+  --chat-resolved-width: min(var(--chat-width), calc(100% - var(--chat-right) - var(--edge)));
+}
+
+.shell.hist.panel {
+  /* Both panels open: give the right-hand panel the room (40%) and keep history compact (20%). Only this
+     both-open state rebalances — history stays 40% when it's the sole panel (the homepage). */
+  --hist-space: 20%;
+  --panel-space: 40%;
+  --chat-left: calc(var(--hist-space) + var(--panel-gap));
+  --chat-right: calc(var(--panel-space) + var(--panel-gap));
+  --chat-resolved-width: auto;
+}
+
+.col {
+  position: absolute;
+  top: 0;
+  bottom: var(--bottom);
+  display: flex;
+  min-width: 0;
+  overflow: hidden;
+  transition:
+    left var(--dur-panel) var(--ease-out),
+    right var(--dur-panel) var(--ease-out),
+    width var(--dur-panel) var(--ease-out),
+    opacity var(--dur-base) var(--ease-out),
+    transform var(--dur-panel) var(--ease-out);
+}
+
+.chat-col {
+  z-index: 3;
+  left: var(--chat-left);
+  right: var(--chat-right);
+  width: var(--chat-resolved-width);
+  display: grid;
+  min-height: 0;
+  grid-template-rows: 1fr auto;
+  gap: var(--sp-4);
+  padding: var(--sp-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  background: var(--surface);
+  box-shadow: 0 22px 54px -26px rgb(0 0 0 / 60%);
+}
+
+.col.hist {
+  z-index: 1;
+  left: var(--edge);
+  width: calc(var(--hist-space) - var(--edge));
+  opacity: 0;
+  pointer-events: none;
+  transform: translateX(28px);
+}
+
+.col.panel {
+  z-index: 1;
+  right: var(--edge);
+  width: calc(var(--panel-space) - var(--edge));
+  opacity: 0;
+  pointer-events: none;
+  transform: translateX(-28px);
+}
+
+.shell.hist .col.hist,
+.shell.panel .col.panel {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateX(0);
+}
+
+.shell.hist .chat-col {
+  box-shadow: -18px 0 36px -28px rgb(0 0 0 / 70%);
+}
+
+.shell.panel .chat-col {
+  box-shadow: 18px 0 36px -28px rgb(0 0 0 / 70%);
+}
+
+.shell.hist.panel .chat-col {
+  box-shadow:
+    -18px 0 36px -30px rgb(0 0 0 / 70%),
+    18px 0 36px -30px rgb(0 0 0 / 70%);
+}
+
+.pane {
+  display: flex;
+  width: 100%;
+  min-height: 0;
+  flex-direction: column;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  background: var(--surface);
+  box-shadow: 0 22px 54px -26px rgb(0 0 0 / 60%);
+}
+
+/* Bottom-up history: the composer and the reader's gaze both sit at the bottom, so the panel is inverted —
+   controls (Chats / new / close) pinned at the BOTTOM, newest conversations nearest them, archived at the
+   top. column-reverse does the section flip (header last in DOM → rendered at the bottom) without disturbing
+   tab order, and — paired with the list's own column-reverse — auto-anchors the scroll to the newest. */
+.col.hist .pane {
+  min-width: 236px;
+  flex-direction: column-reverse;
+}
+
+.hist-head {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: var(--sp-4) var(--sp-5) var(--sp-5);
+  border-top: 1px solid var(--border); /* now the bottom row: the divider sits above it, against the list */
+}
+
+.hist-head .t {
+  color: var(--text-strong);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.hist-head .new {
+  margin-left: auto;
+}
+
+.hist-close {
+  display: none;
+}
+
+.icon-btn {
+  display: grid;
+  width: 30px;
+  height: 30px;
+  place-items: center;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition:
+    background var(--dur-quick) var(--ease-out),
+    border-color var(--dur-quick) var(--ease-out),
+    color var(--dur-quick) var(--ease-out);
+}
+
+.icon-btn:hover {
+  background: var(--surface-raised);
+  color: var(--text);
+}
+
+/* Copy confirmation: the button briefly flips to a success tint + check icon so a click is never silent. */
+.icon-btn.is-copied {
+  border-color: color-mix(in oklch, var(--ok) 40%, var(--border));
+  background: color-mix(in oklch, var(--ok) 14%, transparent);
+  color: var(--ok);
+}
+
+.hist-list,
+.arch-list,
+.offer-section ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hist-list {
+  display: flex;
+  flex: 1;
+  flex-direction: column-reverse; /* newest (first in the array) renders at the bottom; scroll anchors there */
+  overflow-y: auto;
+  padding: var(--sp-3);
+}
+
+.conv {
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--radius-md);
+}
+
+/* The title line: name + snippet + row actions. Selection/hover live here (not the whole .conv) so
+   the highlight hugs the title, not the expanded history that drops below it. */
+.conv-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: var(--sp-3) 10px;
+  border-radius: var(--radius-md);
+  transition: background var(--dur-quick) var(--ease-out);
+}
+
+.conv-row:hover {
+  background: var(--surface-raised);
+}
+
+.conv.active .conv-row {
+  background: color-mix(in oklch, var(--accent) 16%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in oklch, var(--accent) 34%, transparent);
+}
+
+.conv .cv {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+}
+
+.conv .ct {
+  overflow: hidden;
+  color: var(--text-strong);
+  font-size: 13px;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.conv .cs {
+  overflow: hidden;
+  color: var(--text-muted);
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.acts {
+  display: flex;
+  flex: none;
+  gap: var(--sp-1);
+  opacity: 0;
+  transition: opacity var(--dur-quick) var(--ease-out);
+}
+
+.conv-row:hover .acts,
+.conv-row:focus-within .acts,
+.conv:has(.pop.pinned) .acts {
+  opacity: 1;
+}
+
+/* Coarse pointers have no hover to reveal row actions, so keep them shown. */
+@media (hover: none) {
+  .acts {
+    opacity: 1;
+  }
+}
+
+/* Armed delete (two-click confirm): the trash stands ALONE with a full amber caution fill and contrasting ink —
+   "click again to delete" is the whole confirmation. No popup, no countdown; it auto-disarms in JS. --text on
+   --warn contrasts in both themes (both are theme-aware and move oppositely: dark ink on light amber / light ink
+   on dark amber). Kept visible whenever armed, not only on hover. */
+.conv.armed .acts {
+  opacity: 1;
+}
+
+.acts button.del.armed {
+  background: var(--warn);
+  color: var(--text);
+  opacity: 1;
+}
+
+.acts button.del.armed:hover {
+  background: color-mix(in oklch, var(--warn) 85%, black);
+  color: var(--text);
+}
+
+.acts button {
+  display: grid;
+  width: 26px;
+  height: 26px;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition:
+    background var(--dur-quick) var(--ease-out),
+    color var(--dur-quick) var(--ease-out);
+}
+
+.acts button:hover {
+  background: var(--overlay);
+  color: var(--text);
+}
+
+/* Pull-down: the arrow rotates to point up (collapse) once the history is expanded, and the toggle
+   stays lit so the click always reads as "it worked". */
+.acts button.pop svg {
+  transition: transform var(--dur-quick) var(--ease-out);
+}
+
+.acts button.pop.pinned {
+  background: color-mix(in oklch, var(--accent) 18%, transparent);
+  color: var(--accent);
+}
+
+.acts button.pop.pinned svg {
+  transform: rotate(180deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .acts button.pop svg {
+    transition: none;
+  }
+}
+
+.acts button.del:hover {
+  color: var(--danger);
+}
+
+/* Coarse pointers need a 44px target; keep the visual glyph box centered inside it. */
+@media (pointer: coarse) {
+  .acts button {
+    width: 44px;
+    height: 44px;
+  }
+}
+
+.hist-arch {
+  border-bottom: 1px solid var(--border); /* archived now sits at the TOP; divider separates it from the list below */
+  padding: var(--sp-3);
+}
+
+.arch-toggle {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  text-align: left;
+}
+
+.arch-toggle:hover {
+  background: var(--surface-raised);
+  color: var(--text);
+}
+
+.arch-toggle .chev {
+  transition: transform var(--dur-quick) var(--ease-out);
+}
+
+.hist-arch.open .arch-toggle .chev {
+  transform: rotate(90deg);
+}
+
+.arch-list {
+  display: none;
+  margin-top: var(--sp-2);
+}
+
+.hist-arch.open .arch-list {
+  display: block;
+}
+
+.arch-list .conv .ct {
+  color: var(--text-muted);
+  font-weight: 400;
+}
+
+.chat-stack,
+.composer-bar {
+  width: 100%;
+  max-width: 780px;
+  margin-inline: auto;
+}
+
+/* Cold-storage restore banner: a persistent notice above the composer, shown when a chat was moved to cold
+   storage (retention) and restored. Sits in the composer column; dismissed per-session via the server flag.
+   Mirrors .draft-note; informational (--accent), not a warning. */
+.cold-banner {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  width: 100%;
+  max-width: 780px;
+  margin: 0 auto var(--sp-3);
+  padding: var(--sp-3) var(--sp-4);
+  border: 1px solid color-mix(in oklch, var(--accent) 40%, var(--border));
+  border-radius: var(--radius-md);
+  background: color-mix(in oklch, var(--accent) 12%, transparent);
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.cold-banner > svg {
+  flex: none;
+  color: var(--accent-text);
+}
+
+.cold-banner-text {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.cold-banner-dismiss {
+  display: grid;
+  width: 26px;
+  height: 26px;
+  flex: none;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition:
+    background var(--dur-quick) var(--ease-out),
+    color var(--dur-quick) var(--ease-out);
+}
+
+.cold-banner-dismiss:hover {
+  background: color-mix(in oklch, var(--text-muted) 16%, transparent);
+  color: var(--text);
+}
+
+.cold-banner-dismiss:focus-visible {
+  outline: 2px solid var(--accent-text);
+  outline-offset: 2px;
+}
+
+/* Coarse pointers need a 44px target; keep the 26px glyph box centered inside it. */
+@media (pointer: coarse) {
+  .cold-banner-dismiss {
+    width: 44px;
+    height: 44px;
+  }
+}
+
+/* Profile-setup onboarding: the banner's main text IS the call to action (opens User settings). Button reset +
+   a link affordance over the shared .cold-banner-text flex layout — no new values, only Layer-1 tokens. */
+.profile-banner-action {
+  text-align: left;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: var(--accent-text);
+  font: inherit;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.profile-banner-action:hover {
+  color: var(--text);
+}
+
+.profile-banner-action:focus-visible {
+  outline: 2px solid var(--accent-text);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+
+/* Transient composer reminder (e.g. why ↑ didn't rewind history when the composer holds the user's own text).
+   Self-dismisses via a JS timer. A quiet, neutral note — not a CTA — so it uses muted tones, not the accent.
+   Mirrors .cold-banner's centered width so it sits directly above the composer. */
+.composer-hint {
+  width: 100%;
+  max-width: 780px;
+  margin: 0 auto var(--sp-3);
+  padding: 6px var(--sp-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  /* --surface-raised, not color-mix(--text-muted 10%, transparent). Tinting the ground with its OWN text
+     colour put muted-on-muted at 4.37:1 over .chat-col's --surface — the only place in the dark palette where
+     muted text misses 4.5:1, because every other use sits on an untinted surface (5.90–7.37:1). A raised
+     surface is also what this is: a quiet note lifted above the composer. Measured 6.40:1. */
+  background: var(--surface-raised);
+  color: var(--text-muted);
+  font-size: 12px;
+  text-align: center;
+  animation: composer-hint-in var(--dur-quick) var(--ease-out);
+}
+
+@keyframes composer-hint-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .composer-hint {
+    animation: none;
+  }
+}
+
+.chat-stack {
+  position: relative;
+  display: flex;
+  min-height: 0;
+  flex-direction: column;
+}
+
+/* Jump-to-latest: a non-blocking recall pill that surfaces only when the reader has scrolled up from the
+   newest turn (see onThreadScroll), so a long 10+ step procedure can be read without losing the way back —
+   no permanent vertical cost, unlike pinning the summary. Anchored to the positioned .chat-stack. */
+.jump-latest {
+  position: absolute;
+  left: 50%;
+  bottom: var(--sp-4);
+  transform: translateX(-50%);
+  z-index: 5;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px var(--sp-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  background: var(--surface-raised);
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 600;
+  box-shadow: 0 8px 24px -16px color-mix(in oklch, var(--text-strong) 45%, transparent);
+  cursor: pointer;
+  animation: jump-latest-in var(--dur-quick) var(--ease-out);
+  transition: border-color var(--dur-quick) var(--ease-out), background var(--dur-quick) var(--ease-out);
+}
+
+.jump-latest:hover {
+  border-color: var(--accent);
+  background: color-mix(in oklch, var(--accent) 12%, var(--surface-raised));
+}
+
+.jump-latest:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+@keyframes jump-latest-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 8px);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .jump-latest {
+    animation: none;
+  }
+}
+
+@media (pointer: coarse) {
+  .jump-latest {
+    min-height: 44px;
+    padding: 10px var(--sp-5);
+  }
+}
+
+/* Pull-down history: the whole conversation expands inline, straight down from its title line, as a
+   read-only view (same MessageBubble rendering as the live thread, no composer/edit). Pushes the
+   rows below it down; scrolls within itself when the thread is long. Collapsed via its toggle or Escape. */
+.conv-history {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+  max-height: 55vh;
+  overflow-y: auto;
+  margin: var(--sp-2) 6px var(--sp-3);
+  padding: var(--sp-4);
+  border-radius: var(--radius-md);
+  background: color-mix(in oklch, var(--surface-raised) 70%, transparent);
+  box-shadow: inset 0 0 0 1px var(--border);
+  animation: conv-expand var(--dur-panel) var(--ease-out);
+}
+
+@keyframes conv-expand {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .conv-history { animation: none; }
+}
+
+.who,
+.you,
+.pd-kind,
+.sec-h {
+  color: var(--accent-text);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  line-height: 1.4;
+  text-transform: uppercase;
+}
+
+.thread {
+  display: flex;
+  min-height: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--sp-4);
+  overflow-y: auto;
+  padding: var(--sp-2);
+}
+
+/* Timeline spine: the turns hang off a single vertical rail down a left gutter, one identity node per turn
+   (You = filled accent, Patronus = hollow neutral) with the send time beside the author. The rail lives on
+   the track wrapper so it spans the whole conversation's height (not the scroll viewport); its ends fade so
+   there is no hard stub above the first node or tail below the last. CRITICALITY: LOW (presentational). */
+.thread-track {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+  padding-left: 30px;
+  margin-top: auto;
+}
+
+/* Turn scoping: encapsulates each user prompt and subsequent response so prompt sticky boundaries
+   are localized to their turn group, eliminating multi-turn stacking collisions during scroll. */
+.turn-group {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+}
+
+.thread-track::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--sp-4);
+  width: 1px;
+  background: color-mix(in oklch, var(--border) 45%, var(--text-muted));
+  mask-image: linear-gradient(to bottom, transparent 0, #000 20px, #000 calc(100% - 20px), transparent 100%);
+}
+
+/* Long-thread virtualization (Tier 1, native): the browser skips rendering + layout of OFF-SCREEN message
+   bubbles WITHOUT unmounting them — so getBoundingClientRect popovers, native Cmd-F, and scroll-anchoring all
+   keep working, and the streaming bubble (always pinned at the bottom) is never skipped. `auto` remembers
+   each bubble's real height after first paint, so variable-height cards don't jump the scrollbar.
+   Scoped to the inner .turn-body (not the article) so the article's paint containment does NOT clip the
+   timeline node, which sits in the negative-left gutter — the heavy text is still what gets skipped.
+   CRITICALITY: MED (scroll paint/layout on long threads). No JS, no dependency. */
+.turn-body {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 200px;
+}
+
+.answer-card {
+  position: relative;
+  padding: var(--sp-5);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface-raised);
+}
+
+.answer-card.blocked {
+  border-color: color-mix(in oklch, var(--warn) 36%, var(--border));
+}
+
+/* Timeline nodes — one per turn, sitting on the rail in the left gutter. The surface halo punches the node
+   cleanly over the rail. You = filled accent (echoes the accent-tinted prompt); Patronus = hollow neutral
+   (echoes its bordered card); a blocked answer nodes in warn. Identity is also carried in text (You / Patronus),
+   so the color pairing is reinforcement, not the sole cue. */
+.user-msg::after,
+.answer-card::after {
+  content: "";
+  position: absolute;
+  left: -23px;
+  box-sizing: border-box;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 3px var(--surface);
+}
+
+.user-msg::after {
+  top: 15px;
+  background: var(--accent);
+}
+
+.answer-card::after {
+  top: var(--sp-6);
+  border: 2px solid color-mix(in oklch, var(--border) 60%, var(--text-muted));
+  background: var(--surface-raised);
+}
+
+.answer-card.blocked::after {
+  border-color: color-mix(in oklch, var(--warn) 70%, var(--border));
+  background: color-mix(in oklch, var(--warn) 22%, var(--surface-raised));
+}
+
+.answer-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--sp-4);
+  margin-bottom: var(--sp-3);
+}
+
+.who-line,
+.answer-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+}
+
+.user-msg {
+  position: sticky;
+  z-index: 3;
+  top: 6px;
+  max-width: 88%;
+  padding: var(--sp-4) var(--sp-5);
+  border: 1px solid color-mix(in oklch, var(--accent) 28%, var(--border));
+  border-radius: var(--radius-lg) var(--radius-lg) var(--radius-lg) var(--radius-sm);
+  background: color-mix(in oklch, var(--accent) 14%, var(--surface-raised));
+  box-shadow: 0 10px 22px -14px rgb(0 0 0 / 60%);
+  transition: border-color var(--dur-quick) var(--ease-out), box-shadow var(--dur-quick) var(--ease-out);
+}
+
+/* The prompt currently loaded into the composer for editing/recall — lit so it's clear which one a
+   send will regenerate or resend. */
+.user-msg.editing {
+  border-color: color-mix(in oklch, var(--accent) 62%, var(--border));
+  box-shadow:
+    0 10px 22px -14px rgb(0 0 0 / 60%),
+    inset 0 0 0 1px color-mix(in oklch, var(--accent) 45%, transparent);
+}
+
+.you {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--sp-2);
+}
+
+/* Author + send time on one baseline; the time is quiet (muted, tabular, un-cased) so it dates the turn
+   without competing with the author label. */
+.who-id {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--sp-3);
+}
+
+.msg-time {
+  color: var(--text-muted);
+  font-size: 11px;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+  text-transform: none;
+}
+
+.you button {
+  display: grid;
+  width: 26px;
+  height: 26px;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text);
+  cursor: pointer;
+  transition: background var(--dur-quick) var(--ease-out);
+}
+
+.you button:hover {
+  background: var(--overlay);
+}
+
+.user-msg p {
+  margin: 0;
+  color: var(--text);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.abody {
+  max-width: 62ch;
+  font-size: 15px;
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+
+.abody p {
+  margin: 0 0 var(--sp-3);
+}
+
+.abody h3 {
+  margin: 18px 0 var(--sp-3);
+  color: var(--text-strong);
+  font-size: 16px;
+  font-weight: 650;
+  letter-spacing: 0;
+  line-height: 1.35;
+  text-wrap: balance;
+}
+
+.abody h3:first-child {
+  margin-top: 0;
+}
+
+.abody ul,
+.abody ol {
+  display: grid;
+  gap: var(--sp-3);
+  margin: 0 0 var(--sp-4);
+  padding-left: 22px;
+}
+
+.abody ul {
+  list-style: disc;
+}
+
+.abody ol {
+  list-style: decimal;
+}
+
+.abody li {
+  padding-left: var(--sp-1);
+}
+
+.abody strong {
+  color: var(--text-strong);
+  font-weight: 650;
+}
+
+.abody p:last-child,
+.abody ul:last-child,
+.abody ol:last-child,
+.safe-action {
+  margin-bottom: 0;
+}
+
+.safe-action {
+  margin-top: var(--sp-4);
+  padding-top: var(--sp-4);
+  border-top: 1px solid var(--border);
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+/* Thought Accordion — collapsible chain-of-thought verification trace */
+.thought-accordion {
+  margin: 0 0 var(--sp-5);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface-raised);
+  overflow: hidden;
+  transition: border-color var(--dur-quick) var(--ease-out);
+}
+
+.thought-accordion:hover {
+  border-color: color-mix(in oklch, var(--accent) 35%, var(--border));
+}
+
+.thought-accordion-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 38px;
+  padding: 6px var(--sp-4);
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-family: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  text-align: left;
+  transition:
+    color var(--dur-quick) var(--ease-out),
+    background var(--dur-quick) var(--ease-out);
+}
+
+.thought-accordion-trigger:hover {
+  color: var(--text);
+  background: color-mix(in oklch, var(--accent) 6%, transparent);
+}
+
+.thought-accordion-trigger:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.thought-trigger-left {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+}
+
+.thought-icon {
+  color: var(--accent-text);
+  flex-shrink: 0;
+}
+
+.thought-title {
+  font-weight: 500;
+  color: var(--text);
+}
+
+.thought-meta-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: var(--sp-1) var(--sp-3);
+  font-size: 11px;
+  font-family: var(--font-mono);
+  color: var(--text-muted);
+  background: color-mix(in oklch, var(--text) 8%, transparent);
+  border-radius: var(--radius-sm);
+}
+
+.thought-trigger-right {
+  display: flex;
+  align-items: center;
+  color: var(--text-muted);
+}
+
+/* Silky CSS grid accordion collapse: animates between 1fr and 0fr without jumping or layout shift.
+   When collapsed, the inner content is clipped cleanly, and inert attribute eliminates keyboard/AT traps. */
+.thought-content-wrapper {
+  display: grid;
+  grid-template-rows: 1fr;
+  transition: grid-template-rows var(--dur-panel) var(--ease-out);
+}
+
+.thought-content-wrapper[data-state="collapsed"] {
+  grid-template-rows: 0fr;
+}
+
+.thought-content-inner {
+  overflow: hidden;
+  min-height: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .thought-content-wrapper {
+    transition: none;
+  }
+}
+
+.thought-content {
+  padding: 10px var(--sp-4) var(--sp-4);
+  border-top: 1px solid var(--border);
+  background: color-mix(in oklch, var(--surface) 65%, transparent);
+}
+
+.thought-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 6px;
+}
+
+.thought-copy-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: var(--sp-2) var(--sp-3);
+  font-size: 11px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-raised);
+  color: var(--text-muted);
+  cursor: pointer;
+  transition:
+    color var(--dur-quick) var(--ease-out),
+    background var(--dur-quick) var(--ease-out);
+}
+
+.thought-copy-btn:hover {
+  color: var(--text);
+  background: color-mix(in oklch, var(--accent) 15%, var(--surface-raised));
+}
+
+.thought-copy-btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+@media (pointer: coarse) {
+  .thought-copy-btn { min-height: 44px; }
+}
+
+.thought-trace-body {
+  margin: 0;
+  max-height: 240px;
+  overflow-y: auto;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--text-muted);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+/* Live reasoning: while the model thinks, the panel signals activity — accent border, the mark pulses, and a
+   three-dot indicator animates. When the answer begins, data-streaming drops and the panel auto-collapses. */
+.thought-accordion[data-streaming="true"] {
+  border-color: color-mix(in oklch, var(--accent) 40%, var(--border));
+}
+
+.thought-accordion-trigger.is-streaming .thought-title {
+  color: var(--accent-text);
+}
+
+.thought-accordion-trigger.is-streaming .thought-icon {
+  animation: thought-pulse 1.4s var(--ease-out) infinite;
+}
+
+.thought-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.thought-dots span {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--accent-text);
+  opacity: 0.35;
+  animation: thought-dot 1.2s var(--ease-out) infinite;
+}
+
+.thought-dots span:nth-child(2) {
+  animation-delay: 0.2s;
+}
+
+.thought-dots span:nth-child(3) {
+  animation-delay: 0.4s;
+}
+
+@keyframes thought-pulse {
+  0%, 100% { opacity: 0.55; }
+  50% { opacity: 1; }
+}
+
+@keyframes thought-dot {
+  0%, 100% { opacity: 0.3; transform: translateY(0); }
+  50% { opacity: 1; transform: translateY(-2px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .thought-accordion-trigger.is-streaming .thought-icon,
+  .thought-dots span {
+    animation: none;
+  }
+  .thought-dots span { opacity: 0.7; }
+}
+
+.inline-entity {
+  display: inline;
+  padding: 0 3px;
+  border: 0;
+  border-radius: 4px;
+  border-bottom: 1px dotted currentColor;
+  background: transparent;
+  color: var(--accent-text);
+  font-weight: 600;
+  cursor: pointer;
+  transition: background var(--dur-quick) var(--ease-out);
+}
+
+.inline-entity:hover {
+  background: color-mix(in oklch, var(--accent) 24%, transparent);
+}
+
+.inline-entity.instrument,
+.inline-entity.case,
+.facts dd,
+.cite,
+.oi {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.inline-entity.instrument {
+  color: var(--info);
+  font-weight: 500;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 22px;
+  padding: var(--sp-1) var(--sp-3);
+  border-radius: var(--radius-pill);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: uppercase;
+}
+
+.chip.ok {
+  color: var(--ok);
+  background: color-mix(in oklch, var(--ok) 12%, transparent);
+}
+
+.chip.info {
+  color: var(--info);
+  background: color-mix(in oklch, var(--info) 12%, transparent);
+}
+
+.working-chip {
+  gap: 6px;
+}
+
+.working-chip::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+  animation: working-blink 900ms steps(2, end) infinite;
+}
+
+@keyframes working-blink {
+  0%,
+  42% {
+    opacity: 1;
+  }
+
+  43%,
+  100% {
+    opacity: 0.2;
+  }
+}
+
+.chip.warn {
+  color: var(--warn);
+  background: color-mix(in oklch, var(--warn) 12%, transparent);
+}
+
+.version-switcher {
+  display: inline-flex;
+  align-items: center;
+  height: 30px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+
+.version-switcher button {
+  width: 26px;
+  height: 28px;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  cursor: pointer;
+}
+
+.version-switcher button:disabled {
+  cursor: not-allowed;
+  opacity: 0.4;
+}
+
+.version-switcher span {
+  padding: 0 6px;
+}
+
+.citations {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-3);
+  margin-top: var(--sp-4);
+  padding-top: var(--sp-4);
+  border-top: 1px solid var(--border);
+}
+
+.citations button,
+.secondary-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 5px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  font-size: 13px;
+  transition:
+    border-color var(--dur-quick) var(--ease-out),
+    background var(--dur-quick) var(--ease-out),
+    color var(--dur-quick) var(--ease-out);
+}
+
+.citations button:hover,
+.secondary-button:hover {
+  background: var(--overlay);
+  color: var(--text);
+}
+
+.citation-btn.case {
+  border-color: color-mix(in oklch, var(--warn) 38%, var(--border));
+  background: color-mix(in oklch, var(--warn) 6%, transparent);
+}
+
+.citation-btn.case:hover {
+  background: color-mix(in oklch, var(--warn) 14%, transparent);
+  border-color: color-mix(in oklch, var(--warn) 60%, var(--border));
+}
+
+.citation-btn.doc {
+  border-color: color-mix(in oklch, var(--accent) 38%, var(--border));
+  background: color-mix(in oklch, var(--accent) 6%, transparent);
+}
+
+.citation-btn.doc:hover {
+  background: color-mix(in oklch, var(--accent) 14%, transparent);
+  border-color: color-mix(in oklch, var(--accent) 60%, var(--border));
+}
+
+/* Secondary actions footer rail: located at bottom of answer card in line with finishing eye gaze. */
+.bottom-action-rail {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  margin-top: 10px;
+  padding-top: var(--sp-3);
+  border-top: 1px solid color-mix(in oklch, var(--border) 60%, transparent);
+}
+
+.citations + .bottom-action-rail {
+  border-top: none;
+  margin-top: var(--sp-2);
+  padding-top: 0;
+}
+
+.bottom-action-rail .icon-btn {
+  color: var(--text-muted);
+  width: 32px;
+  height: 32px;
+}
+
+.bottom-action-rail .icon-btn:hover {
+  color: var(--text-strong);
+  background: var(--overlay);
+}
+
+/* Live streaming terminal caret */
+.stream-cursor {
+  display: inline-block;
+  width: 7px;
+  height: 15px;
+  margin-left: 3px;
+  vertical-align: -2px;
+  background: var(--accent);
+  border-radius: 1px;
+  animation: stream-blink 800ms ease-in-out infinite;
+}
+
+@keyframes stream-blink {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.15;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stream-cursor {
+    animation: none;
+    opacity: 0.75;
+  }
+}
+
+/* The empty-thread watermark: a calm, ghosted orientation before the first question — no card, no canned
+   sample, just the mark and how to ask. Centered in the empty column. */
+.empty-thread {
+  display: grid;
+  width: min(100%, 46ch);
+  margin: auto;
+  justify-items: center;
+  gap: 14px;
+  padding: var(--sp-7);
+  text-align: center;
+}
+
+.empty-mark {
+  color: var(--accent-text);
+  opacity: 0.24;
+}
+
+.empty-hint {
+  margin: 0;
+  color: var(--text);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.empty-sub {
+  margin: 0;
+  max-width: 42ch;
+  color: var(--text-muted);
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+.empty-starters {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sp-3);
+  margin-top: var(--sp-3);
+  width: 100%;
+}
+
+.empty-starters-label {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.empty-starters-grid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--sp-3);
+}
+
+.starter-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px var(--sp-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  background: var(--surface-raised);
+  color: var(--text-strong);
+  font-size: 12px;
+  cursor: pointer;
+  transition:
+    border-color var(--dur-quick) var(--ease-out),
+    background-color var(--dur-quick) var(--ease-out),
+    color var(--dur-quick) var(--ease-out);
+}
+
+.starter-chip:hover {
+  border-color: var(--accent);
+  background: color-mix(in oklch, var(--accent) 10%, var(--surface-raised));
+  color: var(--accent-text);
+}
+
+.composer-bar {
+  display: flex;
+  flex: none;
+  align-items: flex-end;
+  gap: 10px;
+  padding: 0 var(--sp-2) var(--sp-1);
+}
+
+/* Left rail: new-conversation stacked on top of the history toggle, bottom-aligned to the composer. The gap
+   brackets the text editor — the toggle at the control row, new-conversation up by the input's top line — so
+   the two are well separated (16px, not adjacent) and a reach for one is not a mis-tap on the other. */
+.composer-rail {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: var(--sp-5);
+  /* Lift the whole rail so its bottom button (the history toggle) lines up with the composer's control row —
+     the composer's border (1px) + bottom padding (8px). This offset used to live on .hamburger. */
+  margin-bottom: 9px;
+}
+
+.hamburger,
+.composer-new {
+  display: grid;
+  width: 40px;
+  height: 36px; /* control-sized, matching the verbosity button / bottom controls row */
+  flex: none;
+  place-items: center;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+  transition: background var(--dur-quick) var(--ease-out), border-color var(--dur-quick) var(--ease-out), color var(--dur-quick) var(--ease-out);
+}
+
+.hamburger {
+  position: relative; /* anchors the waiting-Patronus badge */
+}
+
+.hamburger:hover,
+.composer-new:hover {
+  background: var(--surface-raised);
+}
+
+/* The new-conversation control is the lightweight primary of the pair: a subtle accent lift on hover. */
+.composer-new:hover {
+  border-color: color-mix(in oklch, var(--accent) 40%, var(--border));
+  color: var(--accent-text);
+}
+
+/* A Patronus is waiting behind a collapsed Chats panel — a silvery count badge on the reveal button. */
+.hamburger.has-patronus {
+  border-color: color-mix(in oklch, var(--text-strong) 35%, var(--border));
+}
+
+.hamburger-badge {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  display: grid;
+  place-items: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: var(--radius-pill);
+  background: color-mix(in oklch, var(--text-strong) 90%, var(--accent));
+  color: var(--bg);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+  box-shadow:
+    0 0 0 2px var(--surface),
+    0 0 10px color-mix(in oklch, var(--text-strong) 50%, transparent);
+  animation: patronus-pulse 2s var(--ease-out) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hamburger-badge { animation: none; }
+}
+
+.composer {
+  display: flex;
+  min-height: 54px;
+  flex: 1;
+  /* Column: the input takes the full width, and the controls (verbosity / email / deep / send) sit on a row
+     BELOW it instead of stealing horizontal space from the textarea. */
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--sp-3);
+  padding: var(--sp-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  transition: border-color var(--dur-quick) var(--ease-out);
+}
+
+.composer:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in oklch, var(--accent) 20%, transparent);
+}
+
+/* --- Lexical WYSIWYG composer: a contenteditable that renders the FSE's Markdown as REAL formatting (bold,
+   italic, inline code, lists, fenced code) while serializing back to Markdown on every edit (see
+   LexicalComposerInput.tsx). It mirrors the answer body's (.abody) prose conventions — disc/decimal lists,
+   strong colour, indent — so the input reads like the output. Unlike the old overlay this is free to change
+   glyph width (weight/slant/mono), because there is no separate textarea whose caret it must stay aligned to. */
+.lx-input-wrap {
+  position: relative;
+  flex: none;
+  width: 100%;
+  min-width: 0;
+}
+
+.lx-input {
+  width: 100%;
+  min-height: 22px;
+  max-height: 336px; /* ~15 lines; the box grows with content then scrolls (matches the old textarea cap) */
+  padding: var(--sp-3);
+  overflow-y: auto;
+  outline: none;
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+  line-height: 1.5;
+  /* Long unbroken tokens (part numbers, URLs) wrap instead of overflowing the box. */
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+.lx-input ::selection {
+  background: color-mix(in oklch, var(--accent) 30%, transparent);
+}
+
+/* Placeholder: Lexical renders this element inside .lx-input-wrap while the editor is empty. */
+.lx-placeholder {
+  position: absolute;
+  top: var(--sp-3);
+  left: var(--sp-3);
+  pointer-events: none;
+  user-select: none;
+  color: color-mix(in oklch, var(--text-muted) 90%, var(--text));
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+/* Block rhythm — first/last block hug the box; spacing lives only BETWEEN top-level blocks. */
+.lx-p {
+  margin: 0;
+}
+
+.lx-input > * + * {
+  margin-top: var(--sp-3);
+}
+
+.lx-h1,
+.lx-h2,
+.lx-h3,
+.lx-h4,
+.lx-h5,
+.lx-h6 {
+  margin: 0;
+  color: var(--text-strong);
+  font-weight: 650;
+  line-height: 1.35;
+}
+
+.lx-h1 { font-size: 1.3em; }
+.lx-h2 { font-size: 1.18em; }
+.lx-h3 { font-size: 1.07em; }
+
+.lx-quote {
+  margin: 0;
+  padding-left: var(--sp-4);
+  border-left: 2px solid var(--border);
+  color: var(--text-muted);
+}
+
+/* Lists — mirror .abody's disc/decimal + indent. A nested list indents further; the <li> that merely wraps a
+   nested list shows no marker (Lexical tags it with the nested class). */
+.lx-ul,
+.lx-ol {
+  margin: 0;
+  padding-left: 22px;
+}
+
+.lx-ul { list-style: disc; }
+.lx-ol { list-style: decimal; }
+
+.lx-li {
+  margin: var(--sp-2) 0;
+  padding-left: var(--sp-1);
+}
+
+.lx-nested-li {
+  list-style: none;
+  margin: 0;
+}
+
+/* Inline emphasis — REAL weight/slant/mono (the WYSIWYG win over the old alignment-locked colour cues). */
+.lx-bold {
+  color: var(--text-strong);
+  font-weight: 650;
+}
+
+.lx-italic {
+  font-style: italic;
+}
+
+.lx-inline-code {
+  padding: 0.1em 0.35em;
+  border-radius: var(--radius-sm);
+  background: color-mix(in oklch, var(--accent) 12%, transparent);
+  color: var(--text-strong);
+  font-family: var(--font-mono);
+  font-size: 0.92em;
+}
+
+/* Fenced code block — a real monospace block, so a pasted/typed ``` snippet reads like code. */
+.lx-code-block {
+  display: block;
+  margin: 0;
+  padding: var(--sp-3) var(--sp-4);
+  border-radius: var(--radius-sm);
+  background: color-mix(in oklch, var(--text) 8%, var(--surface));
+  color: var(--text-strong);
+  font-family: var(--font-mono);
+  font-size: 0.92em;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-x: auto;
+  tab-size: 2;
+}
+
+.composer-actions {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--sp-3);
+  /* Divider between the input (above) and the controls (below) so the text box reads as its own field. */
+  padding-top: var(--sp-3);
+  border-top: 1px solid var(--border);
+}
+
+.send {
+  display: grid;
+  width: 40px;
+  height: 36px;
+  flex: none;
+  margin-left: auto; /* push Send to the right end of the controls row, controls grouped at the left */
+  place-items: center;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: var(--accent);
+  color: var(--accent-fg);
+  cursor: pointer;
+  line-height: 1;
+  transition: filter var(--dur-quick) var(--ease-out);
+}
+
+.send:hover {
+  filter: brightness(1.08);
+}
+
+.send:disabled {
+  cursor: not-allowed;
+  opacity: 0.52;
+}
+
+/* Stop control: replaces Send while a query streams. Soft-danger (halt) so it reads clearly apart from the
+   accent Send without the alarm of a solid-red button. Inherits .send's box, radius, and margin-left:auto. */
+.send.stop {
+  background: color-mix(in oklch, var(--danger) 16%, var(--surface-raised));
+  color: var(--danger);
+  border: 1px solid color-mix(in oklch, var(--danger) 32%, var(--border));
+}
+
+.send.stop:hover {
+  filter: none;
+  background: color-mix(in oklch, var(--danger) 26%, var(--surface-raised));
+}
+
+/* Deep Search toggle: off = cases only (muted); on = accent-lit (cases + documents). */
+.deep-toggle,
+.model-toggle,
+.think-toggle {
+  display: inline-flex;
+  height: 36px;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  padding: 0 var(--sp-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background var(--dur-quick) var(--ease-out),
+    color var(--dur-quick) var(--ease-out),
+    border-color var(--dur-quick) var(--ease-out);
+}
+
+.deep-toggle:hover,
+.model-toggle:hover,
+.think-toggle:hover {
+  color: var(--text);
+  border-color: color-mix(in oklch, var(--accent) 30%, var(--border));
+}
+
+.deep-toggle.on,
+.think-toggle.on {
+  border-color: color-mix(in oklch, var(--accent) 45%, transparent);
+  background: color-mix(in oklch, var(--accent) 16%, transparent);
+  color: var(--accent-text);
+}
+
+/* "Search the manuals" nudge under a cases-only refusal. */
+.deep-nudge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-3);
+  margin-top: 10px;
+  padding: var(--sp-3) 14px;
+  border: 1px solid color-mix(in oklch, var(--accent) 40%, var(--border));
+  border-radius: var(--radius-md);
+  background: color-mix(in oklch, var(--accent) 12%, transparent);
+  color: var(--accent-text);
+  font-size: 13px;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+  transition: background var(--dur-quick) var(--ease-out);
+}
+
+.deep-nudge:hover {
+  background: color-mix(in oklch, var(--accent) 20%, transparent);
+}
+
+.deep-nudge svg {
+  flex: none;
+}
+
+/* Clarify card — the router asks which instrument instead of guessing when a prompt is instrument-ambiguous.
+   Reads as a dense operational control panel (squared, opaque, captioned), NOT a consumer chip-cloud: a tap
+   STAGES the instrument into the composer so the FSE can add symptoms before sending. Opaque token fills (over
+   --surface, not transparent) keep it legible in glare/dim field light. */
+.clarify {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+  margin-top: var(--sp-3);
+  padding: var(--sp-4) var(--sp-5);
+  border: 1px solid color-mix(in oklch, var(--accent) 28%, var(--border));
+  border-radius: var(--radius-md);
+  background: color-mix(in oklch, var(--accent) 7%, var(--surface));
+}
+
+.clarify-intro {
+  margin: 0;
+  color: var(--text);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.clarify-pick {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+
+/* Dense operational captions above the chips and the follow-ups — orient the FSE without ornament. */
+.clarify-label,
+.clarify-more-label {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+.clarify-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+}
+
+.clarify-chip {
+  min-height: 34px;
+  padding: var(--sp-2) var(--sp-4);
+  border: 1px solid color-mix(in oklch, var(--accent) 42%, var(--border));
+  border-radius: var(--radius-sm);
+  background: color-mix(in oklch, var(--accent) 14%, var(--surface));
+  color: var(--accent-text);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background var(--dur-quick) var(--ease-out), border-color var(--dur-quick) var(--ease-out);
+}
+
+.clarify-chip:hover {
+  background: color-mix(in oklch, var(--accent) 22%, var(--surface));
+  border-color: color-mix(in oklch, var(--accent) 60%, var(--border));
+}
+
+.clarify-chip:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* "Something else" — a quieter ghost variant of the pick chips: it opts OUT of the instrument list rather than
+   selecting one, so it reads as secondary (muted text, no accent fill) while staying a real 34px target. */
+.clarify-chip-other {
+  border-color: var(--border);
+  background: transparent;
+  color: var(--text-muted);
+}
+
+.clarify-chip-other:hover {
+  background: color-mix(in oklch, var(--text) 6%, var(--surface));
+  border-color: color-mix(in oklch, var(--text) 24%, var(--border));
+}
+
+.clarify-more {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+
+/* The diagnostics are real operational content, not a footnote — full --text, readable size. */
+.clarify-more ul {
+  margin: 0;
+  padding-left: var(--sp-5);
+  color: var(--text);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.clarify-more li {
+  margin-top: var(--sp-1);
+}
+
+@media (pointer: coarse) {
+  .clarify-chip {
+    min-height: 44px;
+    padding-inline: var(--sp-5);
+  }
+
+  .clarify-options {
+    gap: var(--sp-3);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .clarify-chip {
+    transition: none;
+  }
+}
+
+/* Reduced transparency: solidify the tinted panel + chips to opaque token fills. */
+@media (prefers-reduced-transparency: reduce) {
+  .clarify {
+    background: var(--surface-raised);
+  }
+
+  .clarify-chip {
+    background: var(--surface-raised);
+    border-color: var(--accent);
+  }
+
+  .clarify-chip:hover {
+    background: var(--surface);
+  }
+}
+
+@media (pointer: coarse) {
+  .deep-toggle, .model-toggle, .think-toggle, .thought-accordion-trigger { min-height: 44px; }
+}
+
+.vwrap {
+  position: relative;
+  display: inline-flex;
+}
+
+.vsel {
+  display: inline-flex;
+  height: 36px;
+  align-items: stretch;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: color-mix(in oklch, var(--surface-raised) 85%, transparent);
+}
+
+.vsel-cur {
+  display: inline-flex;
+  width: 34px;
+  max-width: 34px;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  cursor: pointer;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  transition:
+    max-width var(--dur-base) var(--ease-out),
+    opacity var(--dur-quick) var(--ease-out);
+}
+
+.vsel-cur:hover {
+  background: var(--surface-raised);
+}
+
+.vsel-opts {
+  display: flex;
+  max-width: 0;
+  overflow: hidden;
+  opacity: 0;
+  transition:
+    max-width var(--dur-base) var(--ease-out),
+    opacity var(--dur-base) var(--ease-out);
+}
+
+.vsel-opts button {
+  padding: 0 var(--sp-4);
+  border: 0;
+  border-left: 1px solid var(--border);
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition:
+    background var(--dur-quick) var(--ease-out),
+    color var(--dur-quick) var(--ease-out);
+}
+
+.vsel-opts button:first-child {
+  border-left: 0;
+}
+
+.vsel-opts button[aria-pressed="true"] {
+  background: color-mix(in oklch, var(--accent) 16%, transparent);
+  color: var(--accent-text);
+}
+
+.vsel-opts button:hover {
+  background: color-mix(in oklch, var(--accent) 12%, transparent);
+  color: var(--text-strong);
+}
+
+.vsel.open .vsel-cur {
+  max-width: 0;
+  opacity: 0;
+}
+
+.vsel.open .vsel-opts {
+  max-width: 280px;
+  opacity: 1;
+}
+
+.vtip {
+  position: absolute;
+  z-index: 600;
+  /* Anchor LEFT: the verbosity button lives at the bottom-left of the composer now, so the tooltip must open
+     rightward into the panel. (right:0 opened it leftward, off the panel's left edge — it got cropped.) */
+  left: 0;
+  bottom: calc(100% + 9px);
+  width: max-content;
+  max-width: 230px;
+  padding: var(--sp-3) var(--sp-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--overlay);
+  box-shadow: 0 12px 30px -14px rgb(0 0 0 / 62%);
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.45;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(4px);
+  transition:
+    opacity var(--dur-quick) var(--ease-out),
+    transform var(--dur-quick) var(--ease-out);
+  visibility: hidden;
+}
+
+.vsel:not(.open):hover ~ .vtip,
+.vsel:not(.open):focus-within ~ .vtip {
+  opacity: 1;
+  transform: translateY(0);
+  visibility: visible;
+}
+
+/* Shared control tooltip — the app's styled, instant tooltip (sibling of .vtip) used across the composer
+   controls (model / reasoning / deep search) and the left rail (new conversation / history), so every control
+   speaks one visual language instead of the browser's delayed native `title`. The label duplicates each
+   button's aria-label, so .tip is aria-hidden. */
+.tip-wrap {
+  position: relative;
+  display: inline-flex;
+}
+
+.tip {
+  position: absolute;
+  z-index: var(--z-popover);
+  bottom: calc(100% + var(--sp-3));
+  left: 50%;
+  width: max-content;
+  max-width: 220px;
+  padding: 6px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--overlay);
+  box-shadow: 0 12px 30px -14px rgb(0 0 0 / 62%);
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.45;
+  text-align: center;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateX(-50%) translateY(4px);
+  transition:
+    opacity var(--dur-quick) var(--ease-out),
+    transform var(--dur-quick) var(--ease-out);
+  visibility: hidden;
+}
+
+.tip-wrap:hover > .tip,
+.tip-wrap:focus-within > .tip {
+  opacity: 1;
+  visibility: visible;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* Left-rail buttons open the tip to the RIGHT — opening upward would land it over the stacked sibling button. */
+.tip-wrap-right > .tip {
+  bottom: auto;
+  left: calc(100% + var(--sp-3));
+  top: 50%;
+  transform: translateY(-50%) translateX(-4px);
+}
+
+.tip-wrap-right:hover > .tip,
+.tip-wrap-right:focus-within > .tip {
+  transform: translateY(-50%) translateX(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tip {
+    transition: none;
+  }
+}
+
+.col.panel .pane {
+  min-width: 280px;
+  overflow: hidden;
+  background: var(--surface-raised);
+}
+
+.panel .inner {
+  display: flex;
+  height: 100%;
+  min-height: 0;
+  flex-direction: column;
+}
+
+.pd-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: var(--sp-5) var(--sp-5) var(--sp-4);
+  border-bottom: 1px solid var(--border);
+}
+
+.pd-head .icon-btn {
+  margin-left: auto;
+}
+
+.pd-kind {
+  color: var(--text-muted);
+}
+
+.pd-title {
+  margin: var(--sp-1) 0 0;
+  color: var(--text-strong);
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: 0;
+  line-height: 1.25;
+  text-wrap: balance;
+}
+
+.pd-title.mono {
+  font-family: var(--font-mono);
+  font-weight: 500;
+}
+
+/* Panel kind label + confidentiality badge (document classification). */
+.pd-kind-row {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  flex-wrap: wrap;
+}
+
+/* A filled, glowing pill so the classification reads as "notice me". Dark ink on a bright fill keeps
+   contrast high (light text on these mid-light hues would fail). */
+.pd-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1);
+  padding: var(--sp-1) 9px;
+  border-radius: var(--radius-pill);
+  color: var(--bg);
+  font-size: 10px;
+  font-weight: 750;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.pd-badge::before {
+  content: "";
+  width: 5px;
+  height: 5px;
+  border-radius: var(--radius-pill);
+  background: currentColor;
+  opacity: 0.75;
+}
+
+.pd-badge.conf-confidential {
+  background: var(--danger);
+}
+
+.pd-badge.conf-proprietary {
+  background: var(--warn);
+}
+
+/* View / download the original source document. */
+.pd-doc-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  margin-top: var(--sp-3);
+  padding: var(--sp-2) var(--sp-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--accent-text);
+  font-size: 13px;
+  font-weight: 550;
+  text-decoration: none;
+  transition: border-color var(--dur-quick) var(--ease-out);
+}
+
+.pd-doc-link:hover,
+.pd-doc-link:focus-visible {
+  border-color: var(--accent);
+  outline: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pd-doc-link {
+    transition: none;
+  }
+}
+
+.pd-body {
+  overflow-y: auto;
+  padding: var(--sp-4) var(--sp-5) var(--sp-5);
+}
+
+/* Disclosure loading/error states — shown instead of stale facts while /api/entity resolves. */
+.pd-state {
+  color: var(--text-muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+/* Details before anything has been opened. Two short paragraphs, not a blank pane: the FSE arrived here
+   from an auto-opened Canvas and may not know this side exists. */
+.pd-state-empty p {
+  margin: 0 0 var(--sp-3);
+  max-width: 34ch;
+}
+
+.pd-state-empty p:last-child {
+  margin-bottom: 0;
+}
+
+.pd-state-empty p:first-child {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.pd-state-error {
+  color: color-mix(in oklch, var(--danger) 72%, var(--text));
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--sp-2) var(--sp-5);
+  margin: var(--sp-1) 0 6px;
+  font-size: 13px;
+}
+
+.facts dt {
+  color: var(--text-muted);
+}
+
+.facts dd {
+  margin: 0;
+  color: var(--text);
+  font-size: 12px;
+}
+
+.sec-h {
+  margin: var(--sp-5) 0 6px;
+  color: var(--text-muted);
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.offer-section ul.offer-list,
+.offer-section ul {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  margin: 6px 0 14px;
+  padding: 0;
+  list-style: none;
+}
+
+.offer {
+  border: none;
+}
+
+/* Related-entity rows: sleek interactive cards matching preview (.hist-row) */
+.offer-btn {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: var(--sp-3) var(--sp-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface-raised);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  /* Explicit properties (not `all`): the hover only shifts border + background, so animating `all` would
+     needlessly include layout props. */
+  transition: border-color var(--dur-quick) var(--ease-out), background var(--dur-quick) var(--ease-out);
+}
+
+.offer-btn:hover {
+  border-color: var(--accent);
+  background: color-mix(in oklch, var(--accent) 14%, var(--surface-raised));
+}
+
+.offer-btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+@media (pointer: coarse) {
+  .offer-btn {
+    min-height: 44px;
+  }
+}
+
+.ot {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+}
+
+.ot .t,
+.ot .s {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ot .t {
+  color: var(--text-strong);
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.ot .s {
+  color: var(--text-muted);
+  font-size: 11px;
+  line-height: 1.3;
+}
+
+@media (max-width: 1359px) {
+  .shell.hist.panel {
+    --hist-space: 40%;
+    --panel-space: max(35%, calc(280px + var(--edge)));
+  }
+}
+
+@media (max-width: 767px) {
+  body {
+    overflow: auto;
+  }
+
+  .top {
+    padding: 10px 14px;
+  }
+
+  /* Compact header on phones: the ollama pill collapses to its status dot (full label stays in its title
+     tooltip + aria-live). The search-field collapse lives after its base rule (source order) below. */
+  .runtime-pill-label {
+    display: none;
+  }
+  .runtime-pill {
+    gap: 0;
+    padding: var(--sp-2);
+  }
+  /* Admin collapses to its shield icon on phones (the label would push settings off-screen). */
+  .admin-badge-label {
+    display: none;
+  }
+
+  /* Narrower timeline gutter so the bubbles keep their width on a phone. */
+  .thread-track {
+    padding-left: 22px;
+  }
+
+  .thread-track::before {
+    left: 9px;
+  }
+
+  .user-msg::after,
+  .answer-card::after {
+    left: -18px;
+  }
+
+  .shell,
+  .shell.hist,
+  .shell.panel,
+  .shell.hist.panel {
+    display: grid;
+    grid-template-columns: 1fr;
+    grid-template-rows: minmax(0, 1fr);
+    gap: 0;
+    min-height: 0;
+    padding: 0 var(--sp-4) var(--sp-4);
+  }
+
+  .col {
+    position: static;
+    opacity: 1;
+    pointer-events: auto;
+    transform: none;
+    transition: none;
+  }
+
+  .chat-col,
+  .col.hist,
+  .col.panel {
+    right: auto;
+    left: auto;
+    width: auto;
+    box-shadow: none;
+  }
+
+  .col.hist,
+  .col.panel {
+    display: none;
+    grid-column: 1;
+    grid-row: 1;
+    min-height: 0;
+  }
+
+  .shell.hist .col.hist,
+  .shell.panel .col.panel {
+    display: flex;
+  }
+
+  .shell.hist.panel .col.hist {
+    display: none;
+  }
+
+  .shell.hist .chat-col,
+  .shell.panel .chat-col {
+    display: none;
+  }
+
+  .col.hist .pane,
+  .col.panel .pane {
+    min-width: 0;
+  }
+
+  .hist-close {
+    display: grid;
+  }
+
+  .composer-bar {
+    gap: var(--sp-3);
+    padding-inline: 0;
+  }
+
+  .hamburger,
+  .composer-new {
+    width: 44px;
+  }
+
+  .composer {
+    gap: 6px;
+    padding: 6px;
+  }
+
+  .lx-input {
+    padding: var(--sp-3) 6px;
+  }
+
+  .lx-placeholder {
+    left: 6px;
+  }
+}
+
+@media (pointer: coarse) {
+  .hamburger,
+  .composer-new,
+  .send,
+  .vsel-cur,
+  .vsel-opts button {
+    min-height: 44px;
+  }
+
+  .icon-btn,
+  .acts button {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .frame {
+    background: var(--bg);
+    backdrop-filter: none;
+  }
+
+  .canvas {
+    display: none;
+  }
+}
+
+.app-shell[data-motion="reduced"] *,
+.app-shell[data-motion="reduced"] *::before,
+.app-shell[data-motion="reduced"] *::after {
+  transition-duration: 1ms !important;
+  scroll-behavior: auto !important;
+}
+
+.app-shell[data-motion="reduced"] .working-chip::before {
+  animation: none;
+  opacity: 1;
+}
+
+/* Undo toast — local-destructive delete recovery (components.md §8). Sits above the tooltip
+   layer (600) so it's never occluded; fixed, centered near the bottom. */
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: var(--sp-7);
+  transform: translateX(-50%);
+  z-index: 700;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-4);
+  max-width: min(92vw, 440px);
+  padding: 10px 10px 10px var(--sp-5);
+  border-radius: var(--radius-lg);
+  background: var(--surface-raised);
+  border: 1px solid var(--border);
+  box-shadow: 0 14px 34px -16px rgb(0 0 0 / 62%);
+  color: var(--text);
+  font-size: 14px;
+  animation: toast-in var(--dur-base) var(--ease-out);
+}
+
+@keyframes toast-in {
+  from { opacity: 0; transform: translate(-50%, 10px); }
+  to { opacity: 1; transform: translate(-50%, 0); }
+}
+
+.toast-msg {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text-muted);
+}
+
+.toast-undo {
+  flex: none;
+  padding: 6px 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid color-mix(in oklch, var(--accent) 40%, var(--border));
+  background: color-mix(in oklch, var(--accent) 18%, transparent);
+  color: var(--accent-text);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background var(--dur-quick) var(--ease-out);
+}
+
+.toast-undo:hover {
+  background: color-mix(in oklch, var(--accent) 28%, transparent);
+}
+
+.toast-x {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: background var(--dur-quick) var(--ease-out), color var(--dur-quick) var(--ease-out);
+}
+
+.toast-x:hover {
+  background: var(--overlay);
+  color: var(--text);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toast { animation: none; }
+}
+
+@media (pointer: coarse) {
+  .toast-undo, .toast-x { min-height: 44px; }
+  .toast-x { min-width: 44px; }
+}
+
+/* ---- Patronus Sharing (Phase-0 prototype) ----
+   "Silver" is drawn from the theme's cool near-white neutrals (--text-strong/--text/--text-muted) —
+   a metallic sheen, not a new colour. See Docs/plans/design/patronus-sharing.md. */
+
+/* Incoming Patronus: a shimmering silvery arrival at the top of the Chats list. */
+.patronus-inbox {
+  margin: 0;
+  padding: var(--sp-3); /* sits just above the controls now — even padding so arrivals don't touch the divider */
+  list-style: none;
+}
+
+.patronus-arrival {
+  position: relative;
+  display: flex;
+  gap: 10px;
+  overflow: hidden;
+  padding: var(--sp-4);
+  border-radius: var(--radius-md);
+  border: 1px solid color-mix(in oklch, var(--text-strong) 30%, transparent);
+  background: color-mix(in oklch, var(--text-strong) 8%, var(--surface));
+  box-shadow: 0 8px 24px -16px color-mix(in oklch, var(--text-strong) 45%, transparent);
+}
+
+/* The silvery sheen sweeping across the card, like light catching a Patronus. */
+.patronus-arrival::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    115deg,
+    transparent 30%,
+    color-mix(in oklch, var(--text-strong) 24%, transparent) 50%,
+    transparent 70%
+  );
+  transform: translateX(-100%);
+  animation: patronus-shimmer 2.8s var(--ease-out) infinite;
+  pointer-events: none;
+}
+
+@keyframes patronus-shimmer {
+  0% { transform: translateX(-100%); }
+  55%, 100% { transform: translateX(100%); }
+}
+
+/* Accept: the arrival card settles away (fade + small rise + collapse) on the spatial-disclosure beat,
+   so accepting reads as the Patronus opening — one curve, no bounce. */
+.patronus-arrival.leaving {
+  pointer-events: none;
+  animation: patronus-accept var(--dur-panel) var(--ease-out) forwards;
+}
+
+@keyframes patronus-accept {
+  from { opacity: 1; transform: translateY(0); max-height: 6rem; }
+  to { opacity: 0; transform: translateY(-6px); max-height: 0; }
+}
+
+.pa-glow {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  color: var(--text-strong);
+  background: radial-gradient(circle, color-mix(in oklch, var(--text-strong) 30%, transparent), transparent 70%);
+  animation: patronus-pulse 2.2s var(--ease-out) infinite;
+}
+
+@keyframes patronus-pulse {
+  0%, 100% { opacity: 0.7; transform: scale(1); }
+  50% { opacity: 1; transform: scale(1.08); }
+}
+
+.pa-body {
+  position: relative;
+  z-index: 1;
+  min-width: 0;
+  flex: 1;
+}
+
+.pa-kind {
+  margin: 0;
+  color: color-mix(in oklch, var(--text-strong) 82%, var(--accent));
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.pa-title {
+  margin: var(--sp-1) 0 var(--sp-3);
+  overflow: hidden;
+  color: var(--text-strong);
+  font-size: 13px;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pa-actions {
+  display: flex;
+  gap: var(--sp-3);
+}
+
+.pa-accept {
+  padding: 6px var(--sp-4);
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  background: color-mix(in oklch, var(--text-strong) 88%, var(--accent));
+  color: var(--bg);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background var(--dur-quick) var(--ease-out), color var(--dur-quick) var(--ease-out);
+}
+
+.pa-accept:hover {
+  background: var(--text-strong);
+}
+
+/* Reject = send the Patronus back (an icon button, quiet next to the primary Accept). */
+.pa-reject {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: background var(--dur-quick) var(--ease-out), color var(--dur-quick) var(--ease-out);
+}
+
+.pa-reject:hover {
+  background: var(--overlay);
+  color: var(--text);
+}
+
+/* Provenance banner atop a received thread. */
+.patronus-banner {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  margin-bottom: var(--sp-3);
+  padding: var(--sp-3) var(--sp-4);
+  border-radius: var(--radius-md);
+  border: 1px solid color-mix(in oklch, var(--text-strong) 22%, var(--border));
+  background: color-mix(in oklch, var(--text-strong) 7%, var(--surface));
+  color: var(--text);
+  font-size: 12px;
+}
+
+.patronus-banner svg {
+  flex: none;
+  color: color-mix(in oklch, var(--text-strong) 80%, var(--accent));
+}
+
+/* Recipient picker popover (fixed, anchored under the share button). */
+.patronus-popover {
+  z-index: 600; /* menu band — above content, below the toast layer (700) */
+  padding: var(--sp-3);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  background: var(--surface-raised);
+  box-shadow: 0 18px 40px -20px rgb(0 0 0 / 70%);
+  animation: pp-in var(--dur-quick) var(--ease-out);
+}
+
+@keyframes pp-in {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.pp-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: var(--sp-2) 6px var(--sp-3);
+  color: var(--text-muted);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.pp-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pp-list button {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  width: 100%;
+  padding: var(--sp-3) 10px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+  transition: background var(--dur-quick) var(--ease-out);
+}
+
+.pp-list button:hover {
+  background: var(--overlay);
+}
+
+.pp-name {
+  color: var(--text-strong);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.pp-role {
+  color: var(--text-muted);
+  font-size: 11px;
+}
+
+/* Flight / receipt toast — silvery, tells the send story. */
+.patronus-toast {
+  color: var(--text-strong);
+  border-color: color-mix(in oklch, var(--text-strong) 28%, var(--border));
+  background: color-mix(in oklch, var(--text-strong) 10%, var(--surface-raised));
+}
+
+.patronus-toast .toast-msg {
+  color: var(--text);
+  white-space: normal;
+}
+
+.patronus-toast svg {
+  flex: none;
+  color: color-mix(in oklch, var(--text-strong) 80%, var(--accent));
+}
+
+.patronus-toast.flying svg {
+  animation: patronus-pulse 1.1s var(--ease-out) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .patronus-arrival::before,
+  .patronus-arrival.leaving,
+  .pa-glow,
+  .patronus-popover,
+  .patronus-toast.flying svg {
+    animation: none;
+  }
+}
+
+@media (pointer: coarse) {
+  .pa-accept, .pa-reject { min-height: 44px; }
+  .pa-reject { min-width: 44px; }
+}
+
+/* --- User settings: avatar entry + header-anchored reveal card (feat/qol-field-ergonomics) --- */
+
+.avatar-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  background: color-mix(in oklch, var(--surface-raised) 72%, transparent);
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: color var(--dur-quick) var(--ease-out), border-color var(--dur-quick) var(--ease-out);
+}
+
+.avatar-btn:hover {
+  color: var(--text);
+  border-color: color-mix(in oklch, var(--accent) 40%, var(--border));
+}
+
+/* The settings surface is a header-anchored reveal dropdown: its card chrome, placement and motion
+   come from the shared `.header-reveal` / `.header-reveal-settings` below (identical to the command
+   search). Everything from here styles only the card's interior. */
+
+.settings-head {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--sp-4);
+  padding: var(--sp-5) var(--sp-6);
+  border-bottom: 1px solid var(--border);
+}
+
+.settings-head-icon {
+  display: inline-flex;
+  color: var(--accent-text);
+}
+
+.settings-heading {
+  flex: 1;
+  margin: 0;
+  color: var(--text-strong);
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.settings-heading:focus-visible {
+  outline: 2px solid var(--accent-text);
+  outline-offset: 4px;
+  border-radius: 4px;
+}
+
+.settings-x {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: background var(--dur-quick) var(--ease-out), color var(--dur-quick) var(--ease-out);
+}
+
+.settings-x:hover {
+  background: var(--overlay);
+  color: var(--text);
+}
+
+.settings-tabs {
+  display: flex;
+  flex: none;
+  gap: var(--sp-1);
+  padding: var(--sp-3) var(--sp-6) 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.settings-tab {
+  padding: var(--sp-3) var(--sp-4);
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: color var(--dur-quick) var(--ease-out), border-color var(--dur-quick) var(--ease-out);
+}
+
+.settings-tab:hover {
+  color: var(--text);
+}
+
+.settings-tab.is-active {
+  color: var(--text-strong);
+  border-bottom-color: var(--accent);
+}
+
+.settings-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: var(--sp-6);
+}
+
+/* "Your account" — the read-only identity block at the top of the Profile tab. A definition list, not
+   disabled inputs: a greyed-out box invites clicking and then refuses, which is how the directory's own
+   username field got read as locked. Values that cannot be edited here should not look editable. */
+.settings-identity {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  padding: var(--sp-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: color-mix(in oklch, var(--surface-raised) 60%, transparent);
+}
+
+.settings-subhead {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.settings-identity-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  margin: 0;
+}
+
+.settings-identity-list > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-1) var(--sp-3);
+  align-items: baseline;
+}
+
+.settings-identity-list dt {
+  min-width: 5.5rem;
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.settings-identity-list dd {
+  margin: 0;
+  color: var(--text-strong);
+  font-size: 13px;
+  overflow-wrap: anywhere; /* an email is one long unbreakable token at phone width */
+}
+
+/* The sheet's pinned footer: the card is a flex column with a scrolling .settings-body between the
+   tabs and this, so `flex: none` keeps sign-out reachable without scrolling to the end of a tab. The
+   top border mirrors .settings-head, so the card reads as chrome / content / chrome. */
+.settings-foot {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2) var(--sp-4);
+  padding: var(--sp-4) var(--sp-6);
+  border-top: 1px solid var(--border);
+}
+
+.settings-foot-hint {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+/* The error takes the whole row under the button rather than squeezing in beside it — a sentence this
+   consequential ("your session is still open") must not be the thing that gets truncated. */
+.settings-foot-error {
+  flex-basis: 100%;
+}
+
+.settings-note {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+.settings-note-error {
+  color: var(--danger);
+}
+
+.settings-fields {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-6);
+}
+
+.settings-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+
+.settings-row-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--sp-4);
+}
+
+.settings-label,
+.settings-legend {
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.settings-input {
+  width: 100%;
+  padding: var(--sp-3) var(--sp-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+  color: var(--text);
+  font-size: 14px;
+}
+
+.settings-input:focus-visible,
+.settings-radio input:focus-visible,
+.settings-switch input:focus-visible,
+.settings-checkall input:focus-visible,
+.settings-thread-pick input:focus-visible {
+  outline: 2px solid var(--accent-text);
+  outline-offset: 2px;
+}
+
+.settings-mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.settings-hint {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.settings-fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+
+.settings-radios {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-4);
+}
+
+.settings-radio,
+.settings-switch,
+.settings-checkall,
+.settings-thread-pick {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-3);
+  color: var(--text);
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.settings-switch-label {
+  font-weight: 500;
+}
+
+.settings-purge {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-4);
+  padding: var(--sp-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface-raised);
+}
+
+.settings-purge-title {
+  margin: 0 0 var(--sp-1);
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.settings-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-4);
+}
+
+.settings-save {
+  padding: var(--sp-3) var(--sp-6);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: var(--accent);
+  color: var(--accent-fg);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: filter var(--dur-quick) var(--ease-out);
+}
+
+.settings-save:hover:not(:disabled) {
+  filter: brightness(1.08);
+}
+
+.settings-save:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.settings-save-status {
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.settings-danger-soft,
+.settings-bulk-danger {
+  color: var(--danger);
+  border-color: color-mix(in oklch, var(--danger) 40%, var(--border));
+}
+
+.settings-danger-soft {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: var(--sp-3) var(--sp-4);
+  border: 1px solid color-mix(in oklch, var(--danger) 40%, var(--border));
+  border-radius: var(--radius-sm);
+  background: transparent;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.settings-danger-soft:hover:not(:disabled) {
+  background: color-mix(in oklch, var(--danger) 12%, transparent);
+}
+
+.settings-threads {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+}
+
+.settings-threads-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.settings-thread-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.settings-thread {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-4);
+  padding: var(--sp-3) var(--sp-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-raised);
+}
+
+.settings-thread-pick {
+  min-width: 0;
+}
+
+.settings-thread-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+}
+
+.settings-tag {
+  margin-left: var(--sp-3);
+  padding: var(--sp-1) var(--sp-3);
+  border-radius: var(--radius-pill);
+  background: var(--overlay);
+  color: var(--text-muted);
+  font-size: 11px;
+}
+
+.settings-thread-meta {
+  flex: none;
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.settings-bulk {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-3);
+  padding-top: var(--sp-2);
+}
+
+.settings-bulk-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: var(--sp-3) var(--sp-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-raised);
+  color: var(--text);
+  font-size: 13px;
+  cursor: pointer;
+  transition: border-color var(--dur-quick) var(--ease-out);
+}
+
+.settings-bulk-btn:hover:not(:disabled) {
+  border-color: color-mix(in oklch, var(--accent) 40%, var(--border));
+}
+
+.settings-bulk-btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+@keyframes settings-slide {
+  from { transform: translateX(16px); opacity: 0; }
+  to { transform: translateX(0); opacity: 1; }
+}
+
+@keyframes settings-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@media (pointer: coarse) {
+  .avatar-btn { width: 44px; height: 44px; }
+  .settings-x, .settings-tab, .settings-save, .settings-danger-soft, .settings-bulk-btn { min-height: 44px; }
+  .settings-input { min-height: 44px; }
+}
+
+/* --- Admin surface: header badge, operator chrome, rail, sections, escalation modal --- */
+
+.admin-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-height: 28px;
+  padding: var(--sp-1) var(--sp-3);
+  border: 1px solid color-mix(in oklch, var(--admin-accent) 40%, var(--border));
+  border-radius: var(--radius-pill);
+  background: color-mix(in oklch, var(--admin-accent) 12%, transparent);
+  color: var(--admin-accent-text);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background var(--dur-quick) var(--ease-out);
+}
+
+.admin-badge:hover {
+  background: color-mix(in oklch, var(--admin-accent) 20%, transparent);
+}
+
+.admin-badge.is-active {
+  background: color-mix(in oklch, var(--admin-accent) 26%, transparent);
+}
+
+.admin-badge-pill {
+  padding: 0 var(--sp-2);
+  border-radius: var(--radius-pill);
+  background: color-mix(in oklch, var(--admin-accent) 30%, transparent);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+}
+
+.admin-surface {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  margin: 0 var(--sp-6) var(--sp-6);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  overflow: hidden;
+}
+
+/* Persistent operator chrome marker (cyan-steel top edge). */
+.admin-bar {
+  height: 4px;
+  flex: none;
+  background: var(--admin-accent);
+}
+
+/* Single compact top bar: operator chip + section nav on the left, title + exit pushed to the right. */
+.admin-topbar {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  flex-wrap: wrap;
+  padding: var(--sp-2) var(--sp-4);
+  border-bottom: 1px solid var(--border);
+}
+
+.admin-nav {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.admin-topbar-end {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  margin-left: auto;
+}
+
+.admin-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: var(--sp-1) var(--sp-3);
+  border-radius: var(--radius-pill);
+  background: color-mix(in oklch, var(--admin-accent) 16%, transparent);
+  color: var(--admin-accent-text);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.admin-title {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+@media (max-width: 900px) {
+  .admin-title { display: none; } /* the operator chip already labels the surface; drop the echo when tight */
+}
+
+/* Body split: persistent console panel (left ~30%) + section content (right). */
+.admin-body {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+
+.admin-console-panel {
+  flex: 0 0 30%;
+  max-width: 30%;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  border-right: 1px solid var(--border);
+  /* flex-basis/max-width is the SANCTIONED expand/push layout-transition (detector-notices.md §A):
+     collapsing the console to a rail must PUSH the content pane wider, not overlap it. transform can
+     only scale or slide, so it cannot give back the space the shell needs to reflow into. */
+  transition: flex-basis var(--dur-panel) var(--ease-out), max-width var(--dur-panel) var(--ease-out);
+}
+
+/* Collapsed: the panel shrinks to a slim rail (just the toggle); the shell stays MOUNTED so the session
+   and scrollback persist — the operator can reclaim the full width for content-heavy sections. */
+.admin-body.is-console-collapsed .admin-console-panel {
+  flex-basis: 2.5rem;
+  max-width: 2.5rem;
+}
+
+.admin-body.is-console-collapsed .admin-console-title,
+.admin-body.is-console-collapsed .admin-card-hint,
+.admin-body.is-console-collapsed .admin-console-body {
+  display: none;
+}
+
+.admin-body.is-console-collapsed .admin-console-head {
+  justify-content: center;
+  padding: var(--sp-2) 0;
+}
+
+.admin-console-head {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: var(--sp-2) var(--sp-4);
+  border-bottom: 1px solid var(--border);
+}
+
+.admin-console-head .admin-card-hint { margin-left: auto; }
+
+.admin-console-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 24px;
+  height: 24px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: color var(--dur-quick) var(--ease-out), background var(--dur-quick) var(--ease-out);
+}
+
+.admin-console-toggle:hover { color: var(--text); background: var(--surface-raised); }
+.admin-console-toggle:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 1px; }
+/* Chevron points left (collapse) when expanded, right (expand) when collapsed. */
+.admin-console-toggle svg { transition: transform var(--dur-base) var(--ease-out); transform: rotate(180deg); }
+.admin-body.is-console-collapsed .admin-console-toggle svg { transform: rotate(0deg); }
+
+@media (prefers-reduced-motion: reduce) {
+  .admin-console-panel { transition: none; }
+  .admin-console-toggle svg { transition: none; }
+}
+
+.admin-console-title {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  color: var(--text-strong);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.admin-console-title svg { color: var(--admin-accent-text); }
+
+.admin-console-body {
+  flex: 1;
+  min-height: 0;
+  padding: var(--sp-3);
+}
+
+.admin-content {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  overflow-y: auto;
+  padding: var(--sp-6);
+  container-type: inline-size; /* the bento sizes to THIS column's real width, not the viewport */
+}
+
+/* Stack the console above the content on narrow viewports. */
+@media (max-width: 1000px) {
+  .admin-body { flex-direction: column; }
+  .admin-console-panel {
+    flex: none;
+    max-width: none;
+    height: 38vh;
+    border-right: 0;
+    border-bottom: 1px solid var(--border);
+  }
+}
+
+.admin-section {
+  max-width: 720px;
+}
+
+/* The section tabs — now the ONLY navigation level, since the System / Service group row was removed (four
+   sections do not need grouping, and the prefix read as bureaucracy). A thin scrollbar is the honest overflow
+   cue when the tabs don't fit, instead of hiding them behind an invisible scroll. */
+.admin-subtabs {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-1);
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+
+.admin-tab {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1);
+  padding: var(--sp-1) var(--sp-3);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background var(--dur-quick) var(--ease-out), color var(--dur-quick) var(--ease-out);
+}
+
+.admin-tab:hover {
+  background: var(--surface-raised);
+  color: var(--text);
+}
+
+.admin-tab.is-active {
+  background: color-mix(in oklch, var(--admin-accent) 14%, transparent);
+  color: var(--text-strong);
+}
+
+.admin-tab:focus-visible {
+  outline: 2px solid var(--accent-text);
+  outline-offset: -2px;
+}
+
+/* File-server mounted-root list */
+.admin-root-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.admin-root-list li {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  font-size: 13px;
+}
+
+.admin-section-title {
+  margin: 0 0 var(--sp-2);
+  color: var(--text-strong);
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.admin-section-lead {
+  margin: 0 0 var(--sp-6);
+  color: var(--text-muted);
+  font-size: 13px;
+  line-height: 1.6;
+  max-width: 65ch;
+}
+
+.admin-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  margin-bottom: var(--sp-2);
+}
+
+.admin-section-head .admin-section-title {
+  margin: 0;
+}
+
+.admin-refresh {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1);
+  padding: var(--sp-2) 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+  transition: border-color var(--dur-quick) var(--ease-out), color var(--dur-quick) var(--ease-out);
+}
+
+.admin-refresh:hover,
+.admin-refresh:focus-visible {
+  border-color: var(--accent-text);
+  color: var(--text);
+}
+
+.admin-refresh:focus-visible {
+  outline: 2px solid var(--accent-text);
+  outline-offset: 2px;
+}
+
+/* Corpus overview: stat cards + the live vision-pass describe count. */
+.admin-stat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: var(--sp-3);
+  margin-bottom: var(--sp-5);
+}
+
+.admin-stat {
+  padding: var(--sp-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface-raised);
+}
+
+.admin-stat-value {
+  color: var(--text-strong);
+  font-size: 24px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+
+.admin-stat-label {
+  margin-top: var(--sp-1);
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.admin-describe {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: var(--sp-3) var(--sp-4);
+  border: 1px solid color-mix(in oklch, var(--accent) 26%, var(--border));
+  border-radius: var(--radius-md);
+  background: color-mix(in oklch, var(--accent) 8%, transparent);
+  color: var(--text);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.admin-describe strong {
+  color: var(--text-strong);
+  font-variant-numeric: tabular-nums;
+}
+
+.admin-describe-dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: var(--radius-pill);
+  background: var(--accent-text);
+  animation: admin-describe-pulse 1.8s var(--ease-out) infinite;
+}
+
+@keyframes admin-describe-pulse {
+  0%, 100% { opacity: 0.35; }
+  50% { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .admin-describe-dot { animation: none; }
+}
+
+/* Operator actions: the re-ingest control + its live outcome readout. */
+.admin-actions {
+  margin-top: var(--sp-5);
+  padding-top: var(--sp-5);
+  border-top: 1px solid var(--border);
+}
+
+.admin-actions-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--sp-4);
+  flex-wrap: wrap;
+}
+
+.admin-actions-copy {
+  flex: 1 1 20rem;
+  min-width: 0;
+}
+
+.admin-actions-title {
+  margin: 0;
+  color: var(--text-strong);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.admin-actions-note {
+  margin: var(--sp-1) 0 0;
+  max-width: 52ch;
+  color: var(--text-muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.admin-action-btn {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1);
+  padding: 10px var(--sp-5);
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: var(--accent);
+  color: var(--accent-fg);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 550;
+  cursor: pointer;
+  transition: filter var(--dur-quick) var(--ease-out), opacity var(--dur-quick) var(--ease-out);
+}
+
+.admin-action-btn:hover,
+.admin-action-btn:focus-visible {
+  filter: brightness(1.08);
+  outline: none;
+}
+
+.admin-action-btn:focus-visible {
+  outline: 2px solid var(--accent-text);
+  outline-offset: 2px;
+}
+
+.admin-action-btn:disabled {
+  opacity: 0.55;
+  cursor: progress;
+  filter: none;
+}
+
+@media (pointer: coarse) {
+  .admin-action-btn { min-height: 44px; }
+}
+
+/* Secondary "run in console" action — a quiet, bordered button. */
+.admin-ghost-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1);
+  padding: 9px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color var(--dur-quick) var(--ease-out), color var(--dur-quick) var(--ease-out);
+}
+
+.admin-ghost-btn:hover,
+.admin-ghost-btn:focus-visible {
+  border-color: var(--admin-accent-text);
+  color: var(--text);
+  outline: none;
+}
+
+.admin-ghost-btn:focus-visible {
+  outline: 2px solid var(--accent-text);
+  outline-offset: 2px;
+}
+
+/* Coarse pointers need a 44px target. Its sibling .admin-action-btn already had this; the ghost variant
+   was missed, so every secondary admin action was a ~36px target on a field tablet. */
+@media (pointer: coarse) {
+  .admin-ghost-btn { min-height: 44px; }
+}
+
+@media (pointer: coarse) {
+  .admin-ghost-btn { min-height: 44px; }
+}
+
+.admin-run {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  margin-top: var(--sp-3);
+  padding: var(--sp-2) var(--sp-3);
+  border: 1px solid color-mix(in oklch, var(--accent) 26%, var(--border));
+  border-radius: var(--radius-md);
+  background: color-mix(in oklch, var(--accent) 8%, transparent);
+  color: var(--text);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.admin-run strong {
+  color: var(--text-strong);
+  font-variant-numeric: tabular-nums;
+}
+
+.admin-run svg {
+  flex: none;
+}
+
+.admin-run.is-done {
+  border-color: color-mix(in oklch, var(--ok) 32%, var(--border));
+  background: color-mix(in oklch, var(--ok) 10%, transparent);
+}
+
+.admin-run.is-done svg {
+  color: var(--ok);
+}
+
+.admin-run.is-failed {
+  border-color: color-mix(in oklch, var(--danger) 32%, var(--border));
+  background: color-mix(in oklch, var(--danger) 10%, transparent);
+}
+
+.admin-run.is-failed svg {
+  color: var(--danger);
+}
+
+/* ─── Bento dashboard ─────────────────────────────────────────────────────── */
+.admin-bento {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--sp-4);
+  align-content: start;
+}
+
+/* The one-line question the active section answers, above its cards. The sections are named for questions
+   ("What goes in, and where does it live?"), and printing the question is what stops a noun-labelled tab from
+   being a guess — the failure the old System / Service grouping had. */
+.admin-section-question {
+  margin: 0 0 var(--sp-5);
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+/* A vertical stack of bentos plus page-level notes, so a trailing note is not flush against the last card. */
+.admin-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-5);
+}
+
+/* --- Content as a pipeline ------------------------------------------------- */
+
+/* Content is four STAGES of one flow (sources → cleaners → storage → corpus), not four tabs. The rail is the
+   flow drawn, and each step scrolls to its band: one page with anchors rather than a sub-rail, which would
+   re-create the tab sprawl one level down. */
+.admin-pipeline {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-6);
+}
+
+.admin-pipeline-rail {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: var(--sp-2);
+  padding: var(--sp-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+
+.admin-pipeline-step {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-width: 0;
+}
+
+.admin-pipeline-arrow {
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+.admin-pipeline-btn {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+  padding: var(--sp-2) var(--sp-4);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  transition: background var(--dur-quick) var(--ease-out);
+}
+
+.admin-pipeline-btn:hover { background: var(--surface-raised); }
+
+.admin-pipeline-btn:focus-visible {
+  outline: 2px solid var(--accent-text);
+  outline-offset: -2px;
+}
+
+.admin-pipeline-name {
+  color: var(--text-strong);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.admin-pipeline-caption {
+  color: var(--text-muted);
+  font-size: 11px;
+}
+
+/* A stage band. Its heading is the stage name, which is why no card inside it repeats that name. */
+.admin-stage {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+  scroll-margin-top: var(--sp-4);
+}
+
+.admin-stage-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--sp-2) var(--sp-4);
+  padding-bottom: var(--sp-2);
+  border-bottom: 1px solid var(--border);
+}
+
+.admin-stage-title {
+  margin: 0;
+  color: var(--text-strong);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.admin-stage-blurb {
+  margin: 0;
+  min-width: 0;
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+/* Container queries: columns respond to the CONTENT column's real width (which changes when the console
+   collapses), never the viewport — so cards never crowd because a 30% panel is stealing width. */
+@container (min-width: 680px) {
+  .admin-bento { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@container (min-width: 1080px) {
+  .admin-bento { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+.admin-card--wide { grid-column: 1 / -1; }
+.admin-card--full { grid-column: 1 / -1; }
+
+@container (min-width: 680px) {
+  .admin-card--wide { grid-column: span 2; }
+}
+
+.admin-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  padding: var(--sp-5);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface-raised);
+  min-width: 0;
+}
+
+.admin-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+}
+
+.admin-card-title {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  margin: 0;
+  color: var(--text-strong);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.admin-card-title svg { color: var(--admin-accent-text); }
+
+.admin-card-hint {
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.admin-card-hint code {
+  padding: 1px 5px;
+  border-radius: var(--radius-sm);
+  background: color-mix(in oklch, var(--admin-accent) 14%, transparent);
+  color: var(--admin-accent-text);
+  font-family: var(--font-mono);
+  font-size: 11px;
+}
+
+.admin-card-sub {
+  margin: 0;
+  max-width: 60ch;
+  color: var(--text-muted);
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.admin-card-loading {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+/* Corpus metrics */
+.admin-metric-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(84px, 1fr));
+  gap: var(--sp-4);
+}
+
+.admin-metric-value {
+  color: var(--text-strong);
+  font-size: 26px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.05;
+}
+
+.admin-metric-label {
+  margin-top: var(--sp-1);
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.admin-bignum {
+  color: var(--text-strong);
+  font-size: 34px;
+  font-weight: 680;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+/* A calm "live" pip (reuses the describe pulse). */
+.admin-live-dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: var(--radius-pill);
+  background: var(--accent-text);
+  animation: admin-describe-pulse 1.8s var(--ease-out) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .admin-live-dot { animation: none; }
+}
+
+/* Progress bar (surfaced-in-retrieval) */
+.admin-progress { margin-top: var(--sp-1); }
+
+.admin-progress-track,
+.admin-compbar-track {
+  height: 8px;
+  border-radius: var(--radius-pill);
+  background: color-mix(in oklch, var(--text-muted) 22%, transparent);
+  overflow: hidden;
+}
+
+.admin-progress-fill {
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--admin-accent);
+  transform-origin: left center;
+  transition: transform var(--dur-panel) var(--ease-out);
+}
+
+.admin-progress-label {
+  margin-top: var(--sp-2);
+  color: var(--text-muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.admin-progress-label strong { color: var(--text); }
+
+/* Indeterminate: the worker has not yet reported "[i/total]", so the bar says WORKING without claiming a
+   fraction. A partial fill sliding across, not a full one — a full bar reads as finished. */
+.admin-progress-fill.is-indeterminate {
+  width: 36%;
+  animation: admin-progress-slide 1.4s var(--ease-out) infinite;
+}
+
+@keyframes admin-progress-slide {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(360%); }
+}
+
+/* Reduced motion gets a static, visibly PARTIAL bar: the label already says what is happening, and a bar
+   animating across the card is exactly what someone asking for less motion is asking to lose. */
+@media (prefers-reduced-motion: reduce) {
+  .admin-progress-fill.is-indeterminate {
+    animation: none;
+    width: 100%;
+    opacity: 0.45;
+  }
+}
+
+/* Composition bar (figures vs text share of chunks) */
+.admin-compbar { margin-top: var(--sp-1); }
+
+.admin-compbar-fill {
+  width: 100%;
+  height: 100%;
+  background: var(--admin-accent-text);
+  transform-origin: left center;
+  transition: transform var(--dur-panel) var(--ease-out);
+}
+
+.admin-compbar-legend {
+  display: flex;
+  gap: var(--sp-4);
+  margin-top: var(--sp-2);
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.admin-legend-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: var(--sp-1);
+  border-radius: var(--radius-pill);
+  vertical-align: baseline;
+}
+
+.admin-legend-dot.is-fig { background: var(--admin-accent-text); }
+.admin-legend-dot.is-txt { background: color-mix(in oklch, var(--text-muted) 40%, transparent); }
+
+/* Status line + key/value rows */
+.admin-status-line {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  color: var(--text);
+  font-size: 14px;
+}
+
+.admin-status-pip {
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border-radius: var(--radius-pill);
+  background: var(--text-muted);
+}
+
+.admin-status-pip.is-ok { background: var(--ok); }
+.admin-status-pip.is-muted { background: color-mix(in oklch, var(--text-muted) 60%, transparent); }
+.admin-status-pip.is-warn { background: var(--warn); }
+
+.admin-kv {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: var(--sp-3);
+  margin: 0;
+}
+
+.admin-kv--rows { grid-template-columns: 1fr; gap: var(--sp-2); }
+.admin-kv--rows > div { display: flex; align-items: baseline; justify-content: space-between; gap: var(--sp-4); }
+
+.admin-kv dt {
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.admin-kv dd {
+  margin: var(--sp-1) 0 0;
+  color: var(--text);
+  font-size: 13px;
+}
+
+.admin-kv--rows dd { margin: 0; }
+
+/* The environment variable a deployment floor is set in, shown beneath its label. Shared by the Security
+   posture card and the locked-floor list so the two cite a floor identically. */
+.admin-env-var {
+  display: block;
+  margin-top: var(--sp-1);
+  color: var(--text-muted);
+  /* 12px, matching .admin-kv dt and .admin-card-hint. The hierarchy against the 13px label is carried by
+     weight, colour and the mono face, so the size does not also have to shrink. */
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+/* Locked-floor list. Deliberately NOT .admin-kv--rows: that is a baseline-aligned flex PAIR, built for one
+   short label against one short value. A locked floor carries four things — label, env var, value and
+   sometimes a row-specific note — and in a two-item flex the note is what gets squeezed, which is the only
+   part that differs between rows. Here the note sits in the flexible column and wraps. */
+.admin-locked-group + .admin-locked-group {
+  margin-top: var(--sp-5);
+  padding-top: var(--sp-4);
+  border-top: 1px solid var(--border);
+}
+
+.admin-locked-why {
+  margin: 0 0 var(--sp-4);
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.admin-locked-list {
+  display: grid;
+  gap: var(--sp-4);
+  margin: 0;
+}
+
+.admin-locked-row {
+  /* 15rem fits the longest variable name this list carries (PATRONUS_EXTRA_ALLOWED_ORIGINS, 30 characters
+     at 12px IBM Plex Mono = 216px) on one line. minmax(0, …) on both tracks, with overflow-wrap below, is
+     what guarantees the card wraps instead of clipping — the original defect was a clipped row. */
+  display: grid;
+  grid-template-columns: minmax(0, 15rem) minmax(0, 1fr);
+  gap: var(--sp-1) var(--sp-5);
+}
+
+.admin-locked-row > dt {
+  min-width: 0;
+  color: var(--text);
+  font-size: 13px;
+}
+
+.admin-locked-row > dd {
+  min-width: 0;
+  margin: 0;
+}
+
+.admin-locked-value { overflow-wrap: anywhere; }
+
+.admin-locked-note {
+  display: block;
+  margin-top: var(--sp-1);
+  max-width: 56ch;
+  color: var(--text-muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+@media (max-width: 640px) {
+  .admin-locked-row { grid-template-columns: minmax(0, 1fr); }
+}
+
+.admin-reingest-row {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  flex-wrap: wrap;
+}
+
+.admin-pending-note {
+  color: var(--warn);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.admin-run-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1);
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.admin-run-hint svg { color: var(--admin-accent-text); }
+
+/* ─── Operator console (interactive PTY / xterm) ──────────────────────────── */
+.admin-shell-wrap {
+  position: relative;
+  height: 100%;
+}
+
+.admin-shell {
+  height: 100%;
+  padding: var(--sp-2) var(--sp-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: #131620; /* matches the xterm theme background so the frame reads as one surface */
+  overflow: hidden;
+}
+
+.admin-shell .xterm { height: 100%; }
+.admin-shell .xterm-viewport { background: transparent !important; }
+
+.admin-shell-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-3);
+  border-radius: var(--radius-md);
+  background: color-mix(in oklch, var(--bg) 82%, transparent);
+  color: var(--text);
+  font-size: 13px;
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .admin-shell-overlay { background: var(--bg); }
+}
+
+.admin-posture {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  margin: 0;
+}
+
+.admin-posture-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-4);
+  padding: var(--sp-3) var(--sp-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-raised);
+}
+
+.admin-posture-row dt {
+  color: var(--text);
+  font-size: 13px;
+}
+
+.admin-posture-row dd {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.admin-val-ok {
+  color: var(--ok);
+}
+
+.admin-val-muted {
+  color: var(--text-muted);
+}
+
+.admin-note-box {
+  margin: 0;
+  padding: var(--sp-4);
+  border: 1px dashed var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface-raised);
+  color: var(--text-muted);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+/* Escalation modal (centered, over everything below toast/tooltip). */
+.admin-modal-layer {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-scrim);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--sp-6);
+}
+
+.admin-modal-scrim {
+  position: absolute;
+  inset: 0;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  background: color-mix(in oklch, var(--bg) 55%, transparent);
+  backdrop-filter: blur(2px);
+  animation: settings-fade var(--dur-base) var(--ease-out);
+}
+
+.admin-modal {
+  position: relative;
+  z-index: var(--z-sheet);
+  width: min(380px, 100%);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: 0 30px 70px -30px color-mix(in oklch, var(--bg) 92%, black);
+  animation: settings-slide var(--dur-panel) var(--ease-out);
+}
+
+.admin-modal-head {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: var(--sp-5) var(--sp-6);
+  border-bottom: 1px solid var(--border);
+}
+
+.admin-modal-icon {
+  display: inline-flex;
+  color: var(--admin-accent-text);
+}
+
+.admin-modal-heading {
+  flex: 1;
+  margin: 0;
+  color: var(--text-strong);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.admin-modal-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  padding: var(--sp-6);
+}
+
+.admin-modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--sp-3);
+  margin-top: var(--sp-2);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .admin-modal, .admin-modal-scrim { animation: none; }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .admin-modal-scrim { background: var(--bg); backdrop-filter: none; }
+}
+
+/* Coarse pointers (field tablets): the whole section switcher meets the 44px target, not just the actions. */
+@media (pointer: coarse) {
+  .admin-tab,
+  .admin-pipeline-btn,
+  .admin-refresh,
+  .admin-console-toggle,
+  .admin-chip { min-height: 44px; }
+}
+
+/* --- Structured answer blocks (bottom line + numbered steps + callouts) --- */
+
+.abody {
+  counter-reset: patronus-step;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+}
+
+.answer-block {
+  margin: 0;
+}
+
+.answer-block > h3 {
+  margin: 0 0 var(--sp-1);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-strong);
+}
+
+.answer-block > p {
+  margin: 0;
+  color: var(--text);
+  line-height: 1.6;
+}
+
+/* Summary = the bottom line: lead it, slightly stronger. */
+.answer-block.summary > p {
+  color: var(--text-strong);
+  font-weight: 500;
+}
+
+/* Steps: a numbered badge from a CSS counter, text in the second column. */
+.answer-block.step {
+  counter-increment: patronus-step;
+  display: grid;
+  grid-template-columns: var(--sp-7) 1fr;
+  align-items: start;
+  gap: var(--sp-3);
+}
+
+.answer-block.step::before {
+  content: counter(patronus-step);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: var(--radius-pill);
+  background: color-mix(in oklch, var(--accent) 18%, var(--surface));
+  border: 1px solid color-mix(in oklch, var(--accent) 45%, transparent);
+  color: var(--accent-text);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.answer-block.step > h3,
+.answer-block.step > p {
+  grid-column: 2;
+}
+
+/* Notes / escalations: subtle callout boxes; escalation is warn-tinted (safety). */
+.answer-block.note,
+.answer-block.escalation {
+  padding: var(--sp-3) var(--sp-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+}
+
+.answer-block.note > h3 {
+  color: var(--accent-text);
+}
+
+.answer-block.escalation {
+  background: color-mix(in oklch, var(--warn) 10%, transparent);
+  border-color: color-mix(in oklch, var(--warn) 32%, var(--border));
+}
+
+.answer-block.escalation > h3 {
+  color: var(--warn);
+}
+
+/* --- Figure-grounded answers: images placed inline at the step they illustrate --- */
+
+.answer-figure {
+  margin: var(--sp-3) 0 var(--sp-2);
+  max-width: 360px;
+}
+
+/* In a numbered step the block is a 2-col grid; align the figure with the prose, not the number badge. */
+.answer-block.step .answer-figure {
+  grid-column: 2;
+}
+
+.answer-figure-open {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  background: var(--bg);
+  cursor: zoom-in;
+  transition: border-color var(--dur-quick) var(--ease-out);
+}
+
+.answer-figure-open:hover,
+.answer-figure-open:focus-visible {
+  border-color: color-mix(in oklch, var(--accent) 55%, var(--border));
+  outline: none;
+}
+
+.answer-figure-open img {
+  display: block;
+  width: 100%;
+  max-height: 260px;
+  object-fit: contain;
+  background: var(--bg);
+}
+
+.answer-figure figcaption {
+  margin-top: var(--sp-2);
+  color: var(--text-muted);
+  font-size: 12px;
+  line-height: 1.4;
+  display: -webkit-box;
+  -webkit-line-clamp: 2; /* keep chat rows tidy; the full caption shows on zoom */
+  line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* Fallback gallery: figures the model didn't place inline (no image is lost). */
+.answer-block.figure-gallery {
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+.figure-gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: var(--sp-3);
+}
+
+.figure-gallery-grid .answer-figure {
+  margin: 0;
+  max-width: none;
+}
+
+.figure-gallery-grid .answer-figure-open img {
+  max-height: 128px;
+}
+
+/* Lightbox: full-size figure over a dimmed backdrop, portaled to <body>. */
+.figure-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-lightbox);
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  place-items: center;
+  gap: var(--sp-4);
+  padding: var(--sp-6);
+  background: color-mix(in oklch, var(--bg) 82%, black);
+  backdrop-filter: blur(6px);
+  animation: figure-lightbox-in var(--dur-base) var(--ease-out);
+}
+
+/* Zoom toolbar (top). Reuses .icon-btn for the controls; the close lives here too. */
+/* The zoom control is ONE object, not four. The group draws the only border; the buttons inside it are
+   borderless segments that take their shape from the hover fill. Four separately-outlined chips with a
+   loose number between them read as unrelated controls that happen to sit in a row. */
+.figure-lightbox-controls {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-1);
+  padding: var(--sp-1);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  background: color-mix(in oklch, var(--surface-raised) 92%, transparent);
+}
+
+.figure-lightbox-controls .icon-btn {
+  border-color: transparent;
+  border-radius: var(--radius-pill);
+}
+
+.figure-lightbox-controls .icon-btn:not(:disabled):hover {
+  background: color-mix(in oklch, var(--surface) 80%, transparent);
+  color: var(--text);
+}
+
+/* A segment at its limit says so. A zoom-out that silently does nothing at 100% is misleading state. */
+.figure-lightbox-controls .icon-btn:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+/* Adjusting the zoom and restoring it are different kinds of action; a hairline says so without adding a
+   second container. */
+.figure-lightbox-divider {
+  width: 1px;
+  align-self: stretch;
+  margin-inline: var(--sp-1);
+  background: var(--border);
+}
+
+/* Field tablets: the segments must still be thumb-sized, so the group grows rather than the targets
+   shrinking to fit it. */
+@media (pointer: coarse) {
+  .figure-lightbox-controls .icon-btn {
+    width: 44px;
+    height: 44px;
+  }
+}
+
+.figure-lightbox-zoom {
+  min-width: 4ch;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.figure-lightbox-close {
+  margin-left: var(--sp-2);
+}
+
+/* Pannable viewport: the scaled image is clipped to this box as the engineer pans a zoomed figure. */
+.figure-lightbox-stage {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* The pan/zoom transform lives on the frame so the image AND its curated reticles move together. */
+.figure-lightbox-frame {
+  position: relative;
+  display: inline-block;
+  line-height: 0;
+  transform-origin: center center;
+  will-change: transform;
+}
+
+.figure-lightbox-img {
+  display: block;
+  max-width: min(94vw, 1100px);
+  max-height: 72vh;
+  border-radius: var(--radius-md);
+  box-shadow: 0 24px 60px color-mix(in oklch, black 55%, transparent);
+  user-select: none;
+}
+
+/* A curated component reticle over the real figure — positioned in normalized % of the frame, so it stays
+   locked to the part as the engineer pans/zooms. Grounded + human-authored (never a VLM prediction). */
+.figure-region {
+  position: absolute;
+  box-sizing: border-box;
+  border: 2px solid var(--reticle);
+  border-radius: var(--radius-sm);
+  box-shadow:
+    0 0 0 1px color-mix(in oklch, black 45%, transparent),
+    0 0 10px color-mix(in oklch, var(--reticle) 45%, transparent);
+  pointer-events: none;
+}
+
+.figure-region-label {
+  position: absolute;
+  bottom: 100%;
+  left: -2px;
+  margin-bottom: 3px;
+  padding: 1px 6px;
+  border-radius: var(--radius-sm);
+  background: var(--reticle);
+  color: var(--accent-fg);
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.figure-lightbox-caption {
+  display: grid;
+  gap: var(--sp-2);
+  max-width: 72ch;
+  max-height: 22vh;
+  overflow-y: auto;
+  color: var(--text);
+  font-size: 13px;
+  line-height: 1.55;
+  text-align: center;
+}
+
+.figure-lightbox-caption p {
+  margin: 0;
+}
+
+.figure-lightbox-source {
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+/* Grounded, cited specs for the reticled components (values resolve from the git-ignored local map). */
+.figure-spec-list {
+  display: grid;
+  gap: var(--sp-2);
+  margin: 0;
+  padding: var(--sp-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface-raised);
+  text-align: left;
+}
+
+.figure-spec {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--sp-3);
+  align-items: baseline;
+}
+
+.figure-spec dt {
+  color: var(--text-muted);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.figure-spec dd {
+  margin: 0;
+  color: var(--text-strong);
+}
+
+.figure-spec-cite {
+  color: var(--text-muted);
+  font-size: 11px;
+}
+
+@keyframes figure-lightbox-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .figure-lightbox {
+    animation: none;
+  }
+
+  .answer-figure-open,
+  .figure-lightbox-close {
+    transition: none;
+  }
+}
+
+/* --- Right panel: mode tabs (Disclosure / Canvas) + the Canvas (part spotlight) ------------------------- */
+/* A tab header appears only when BOTH modes are available; otherwise the row just carries the close button.
+   Real ARIA tab semantics live in App.tsx; here they're an underline-selected control on the panel tokens. */
+.rp-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  padding: var(--sp-2) var(--sp-3) 0 var(--sp-4);
+  border-bottom: 1px solid var(--border);
+}
+
+.rp-head-spacer {
+  flex: 1;
+}
+
+.rp-tabs {
+  display: flex;
+  gap: var(--sp-2);
+}
+
+.rp-tab {
+  min-height: 44px; /* coarse hit target */
+  padding: 0 var(--sp-2);
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: none;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: color var(--dur-quick) var(--ease-out), border-color var(--dur-quick) var(--ease-out);
+}
+
+.rp-tab:hover {
+  color: var(--text);
+}
+
+.rp-tab.is-active {
+  color: var(--accent-text);
+  border-bottom-color: var(--accent);
+}
+
+.rp-tab:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+
+/* The active mode's body scrolls independently below the header. */
+.rp-panel {
+  min-height: 0;
+  flex: 1;
+  overflow-y: auto;
+  outline: none;
+}
+
+.canvas-body {
+  display: flex;
+  min-height: 0;
+  flex-direction: column;
+  gap: var(--sp-4);
+  padding: var(--sp-4);
+}
+
+.canvas-head {
+  display: grid;
+  gap: var(--sp-1);
+}
+
+.canvas-kind {
+  color: var(--text-muted);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.canvas-part {
+  margin: 0;
+  color: var(--text-strong);
+  font-size: 18px;
+  font-weight: 650;
+  line-height: 1.25;
+}
+
+.canvas-source {
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.canvas-note {
+  margin: 0;
+  padding-top: var(--sp-3);
+  border-top: 1px solid var(--border);
+  color: var(--text-muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+/* Grounded reference table in the Canvas. Scrolls inside its own box so a wide table never scrolls the panel. */
+.canvas-table-scroll {
+  min-height: 0;
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+}
+
+.canvas-table-scroll:focus-visible {
+  outline: 2px solid var(--accent-text);
+  outline-offset: 2px;
+}
+
+.canvas-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.canvas-table th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: var(--sp-2) var(--sp-3);
+  border-bottom: 1px solid var(--border);
+  background: var(--surface-raised);
+  color: var(--text-strong);
+  font-size: 12px;
+  font-weight: 650;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.canvas-table td {
+  padding: var(--sp-2) var(--sp-3);
+  border-bottom: 1px solid var(--border);
+  color: var(--text);
+  vertical-align: top;
+}
+
+.canvas-table tbody tr:nth-child(even) {
+  background: var(--surface);
+}
+
+.canvas-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+/* Panel-mode figure viewer: reuses the lightbox's inner classes but fits the right-panel column (~360-460px)
+   rather than a full-screen modal. */
+.figure-viewer-panel {
+  display: flex;
+  min-height: 0;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+
+/* Proximity does the grouping: the control belongs to the FIGURE, not to the heading above it. With the
+   column's uniform gap it sat equidistant from both and read as floating in dead space. */
+.figure-viewer-panel .figure-lightbox-controls {
+  align-self: flex-start;
+  margin-top: var(--sp-2);
+  margin-bottom: calc(var(--sp-3) * -1 + var(--sp-2));
+}
+
+.figure-viewer-panel .figure-lightbox-stage {
+  width: 100%;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+
+.figure-viewer-panel .figure-lightbox-img {
+  max-width: 100%;
+  max-height: 44vh;
+  box-shadow: none;
+  border-radius: var(--radius-sm);
+}
+
+.figure-viewer-panel .figure-lightbox-caption {
+  max-width: none;
+  max-height: none;
+  overflow: visible;
+  text-align: left;
+}
+
+/* --- Easter-egg ward reply (protego) --- */
+
+.ward {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  padding: var(--sp-7) var(--sp-4);
+  text-align: center;
+}
+
+.ward p {
+  margin: 0;
+}
+
+.ward-spell {
+  color: var(--accent-text);
+  font-style: italic;
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  text-wrap: balance;
+}
+
+.ward-flourish {
+  color: color-mix(in oklch, var(--accent-text) 55%, transparent);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  letter-spacing: 0.15em;
+  white-space: pre;
+}
+
+.ward-chip {
+  font-variant: small-caps;
+  letter-spacing: 0.04em;
+}
+
+/* Trunk-stock inventory card (part disclosure) — the availability "spatial context". */
+.trunk-stock {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: var(--sp-4);
+  padding: 10px var(--sp-4);
+  border: 1px solid color-mix(in oklch, var(--ok) 34%, var(--border));
+  border-radius: var(--radius-md);
+  background: color-mix(in oklch, var(--ok) 10%, transparent);
+}
+
+.ts-icon {
+  flex: none;
+  color: var(--ok);
+}
+
+.ts-body {
+  display: flex;
+  flex-direction: column;
+}
+
+.ts-count {
+  color: var(--text-strong);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.ts-meta {
+  color: var(--text-muted);
+  font-size: 11px;
+}
+
+/* ============================================================================================
+   Sunlight mode — a high-contrast light palette (>=12:1 body text) for reading the screen under
+   field/1000-lux glare. A token override on the root flips the whole app; the ambient dark glow
+   is dropped for a flat high-contrast ground. Toggle in the top bar; persisted per browser.
+   ============================================================================================ */
+.theme-toggle {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  place-items: center;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition:
+    background var(--dur-quick) var(--ease-out),
+    color var(--dur-quick) var(--ease-out);
+}
+
+.theme-toggle:hover {
+  background: var(--surface-raised);
+  color: var(--text);
+}
+
+/* "Active" (sunlight on) is a state, not a warning — use the accent, not the caution amber. */
+.theme-toggle[aria-pressed="true"] {
+  border-color: color-mix(in oklch, var(--accent) 45%, var(--border));
+  color: var(--accent-text);
+}
+
+/* Header controls meet the 44px coarse-pointer target on field tablets (the redesigned header's a11y bar). */
+@media (pointer: coarse) {
+  .theme-toggle { width: 44px; height: 44px; }
+  .admin-badge { min-height: 44px; }
+}
+
+:root[data-theme="sunlight"] {
+  color-scheme: light;
+  /* Sunlight — the daylight sibling: glare-grade contrast, but AUTHORED, not a bleached dark theme.
+     Brand restored per palette.md — a faint pale-blue canvas (--bg echoes #ECF1F4), navy headings
+     (--text-strong), azure accent. Elevation is MONOTONIC (bg < surface < raised/overlay) and carried by
+     soft shadows (below), not tint, so a raised panel reads LIFTED even when glare flattens the tonal step. */
+  --bg: oklch(0.955 0.008 240);
+  /* Surfaces are near-white but MUST keep a defined azure hue + non-zero chroma. A pure
+     oklch(1 0 0) (hue 0) is color-mixed with the azure --accent for the prompt bubble/selected states,
+     and OKLCH hue interpolation from 249° toward 0° crosses MAGENTA — a pure-white surface turned the
+     prompt bubble PINK. Hue 245 keeps every accent×surface mix on-brand azure. */
+  --surface: oklch(0.995 0.004 245);
+  --surface-raised: oklch(0.997 0.004 245);
+  --overlay: oklch(0.998 0.004 245);
+  --border: oklch(0.66 0.015 245);
+  --text: oklch(0.18 0.025 260);
+  --text-strong: oklch(0.24 0.055 262);
+  /* Darkened from 0.42 (~5.5:1) to ~7:1 (WCAG AAA): under 1000-lux glare through cleanroom goggles, muted
+     metadata at the old ratio washed out — color-only change, no resize, so density/layout is unchanged. */
+  --text-muted: oklch(0.36 0.025 255);
+  --accent: oklch(0.48 0.16 249);
+  --accent-text: oklch(0.38 0.15 250);
+  --accent-fg: oklch(1 0 0);
+  --info: oklch(0.42 0.16 216);
+  --warn: oklch(0.48 0.16 60);
+  --ok: oklch(0.42 0.16 150);
+  --danger: oklch(0.5 0.22 25);
+  /* Admin operator trio, re-tuned for light (palette.md §4). WAS ABSENT — the base (dark) cyan-steel
+     leaked into sunlight, rendering the always-visible Admin badge at ~1.6:1. Cyan-steel that clears AA
+     as text on a near-white surface. */
+  --admin-accent: oklch(0.47 0.1 205);
+  --admin-accent-text: oklch(0.46 0.09 205);
+  --admin-accent-fg: oklch(0.99 0.01 205);
+  /* Figure-locator reticle must NOT equal --danger (they were byte-identical): a "here is the part" box
+     painted in alarm-red reads as "this part is FAULTED", the opposite meaning. Azure, echoing the dark reticle. */
+  --reticle: oklch(0.44 0.17 250);
+}
+
+:root[data-theme="sunlight"] .lx-input {
+  caret-color: var(--text-strong);
+}
+
+:root[data-theme="sunlight"] .lx-input ::selection {
+  background: color-mix(in oklch, var(--accent) 26%, transparent);
+  color: var(--text-strong);
+}
+
+:root[data-theme="sunlight"] .chip.ok {
+  background: color-mix(in oklch, var(--ok) 16%, transparent);
+  border: 1px solid color-mix(in oklch, var(--ok) 35%, transparent);
+}
+
+:root[data-theme="sunlight"] .chip.info {
+  background: color-mix(in oklch, var(--info) 16%, transparent);
+  border: 1px solid color-mix(in oklch, var(--info) 35%, transparent);
+}
+
+:root[data-theme="sunlight"] .chip.warn {
+  background: color-mix(in oklch, var(--warn) 16%, transparent);
+  border: 1px solid color-mix(in oklch, var(--warn) 35%, transparent);
+}
+
+:root[data-theme="sunlight"] .canvas {
+  background: var(--bg);
+}
+
+:root[data-theme="sunlight"] .blob {
+  display: none;
+}
+
+/* Elevation in sunlight rides on soft, navy-tinted shadows — glare flattens tonal steps, so the dark
+   theme's heavy near-black directional shadows are replaced. A single downward lift on the chat column
+   (no rightward cast onto the panel), and a STRONGER lift on the opened panel so it reads above the
+   column, not recessed beneath it. */
+:root[data-theme="sunlight"] .chat-col,
+:root[data-theme="sunlight"] .shell.hist .chat-col,
+:root[data-theme="sunlight"] .shell.panel .chat-col,
+:root[data-theme="sunlight"] .shell.hist.panel .chat-col {
+  box-shadow: 0 14px 34px -24px color-mix(in oklch, var(--text-strong) 34%, transparent);
+}
+
+:root[data-theme="sunlight"] .col.panel .pane,
+:root[data-theme="sunlight"] .col.hist .pane {
+  box-shadow: 0 16px 40px -22px color-mix(in oklch, var(--text-strong) 42%, transparent);
+}
+
+:root[data-theme="sunlight"] .user-msg {
+  box-shadow: 0 8px 20px -16px color-mix(in oklch, var(--text-strong) 40%, transparent);
+}
+
+/* The editing state re-declares box-shadow, so it needs its own Sunlight override — else a prompt being
+   edited pops the base harsh-black shadow instead of the theme's navy-tinted one. Keeps the accent inset. */
+:root[data-theme="sunlight"] .user-msg.editing {
+  box-shadow:
+    0 8px 20px -16px color-mix(in oklch, var(--text-strong) 42%, transparent),
+    inset 0 0 0 1px color-mix(in oklch, var(--accent) 45%, transparent);
+}
+
+/* ============================================================================================
+   LOTO safety gate — a hazardous, step-bearing procedure stays blurred + inert (real disabled
+   fieldset, so keyboard/AT users are gated too) until the engineer acknowledges de-energizing.
+   ============================================================================================ */
+.loto {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.loto-notice {
+  display: flex;
+  gap: 10px;
+  padding: var(--sp-4);
+  border: 1px solid color-mix(in oklch, var(--warn) 45%, var(--border));
+  border-radius: var(--radius-md);
+  background: color-mix(in oklch, var(--warn) 12%, transparent);
+}
+
+.loto-icon {
+  flex: none;
+  margin-top: var(--sp-1);
+  color: var(--warn);
+}
+
+.loto-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.loto-copy strong {
+  color: var(--text-strong);
+  font-size: 13px;
+}
+
+.loto-copy p {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.loto-ack {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  margin-top: var(--sp-1);
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.loto-ack input {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  accent-color: var(--warn);
+  cursor: pointer;
+}
+
+.loto-steps {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  transition:
+    filter var(--dur-base) var(--ease-out),
+    opacity var(--dur-base) var(--ease-out);
+}
+
+.loto-steps.locked {
+  filter: blur(4px);
+  opacity: 0.5;
+  user-select: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loto-steps {
+    transition: none;
+  }
+}
+
+@media (pointer: coarse) {
+  .loto-ack {
+    min-height: 44px;
+  }
+
+  .loto-ack input {
+    width: 22px;
+    height: 22px;
+  }
+}
+
+/* ============================================================================================
+   Editable email-draft card (compose flow). Renders in place of the normal answer body for an
+   email_draft turn: a draft banner + editable To/Subject/Body + Copy / Open-in-Mail / Regenerate.
+   ============================================================================================ */
+.draft-email {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+}
+
+.draft-note {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: var(--sp-3) var(--sp-4);
+  border: 1px solid color-mix(in oklch, var(--warn) 40%, var(--border));
+  border-radius: var(--radius-md);
+  background: color-mix(in oklch, var(--warn) 10%, transparent);
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.draft-note-icon {
+  flex: none;
+  color: var(--warn);
+}
+
+.draft-fields {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+
+.draft-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+
+.draft-label {
+  color: var(--accent-text);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.draft-input,
+.draft-body {
+  width: 100%;
+  padding: var(--sp-3) 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-raised);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 14px;
+}
+
+.draft-body {
+  min-height: 160px;
+  line-height: 1.55;
+  resize: vertical;
+}
+
+.draft-input:focus-visible,
+.draft-body:focus-visible {
+  outline: 2px solid var(--accent-text);
+  outline-offset: -1px;
+}
+
+.draft-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-3);
+}
+
+/* Suggested images for an email draft: the topic document's screenshots, shown as a compact attachment strip.
+   mailto can't carry attachments, so these are a save-and-attach reference for the engineer. */
+.draft-attachments {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+
+.draft-attach-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  gap: var(--sp-2);
+}
+
+.draft-attach {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+  padding: var(--sp-1);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-raised);
+}
+
+.draft-attach img {
+  width: 100%;
+  height: 80px;
+  object-fit: cover;
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+}
+
+/* Click-to-enlarge wrapper for draft figures (inline + "Also available"). Transparent reset so the layout is
+   unchanged; hugs its image inline, fills the attachment cell. Mirrors .answer-figure-open's role. */
+.draft-fig-open {
+  display: block;
+  width: fit-content;
+  max-width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: zoom-in;
+}
+
+.draft-fig-open:focus-visible {
+  outline: 2px solid var(--accent-text);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+
+.draft-attach .draft-fig-open {
+  width: 100%;
+}
+
+.draft-attach-cap {
+  font-size: 11px;
+  line-height: 1.4;
+  color: var(--text-muted);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.draft-attach-hint {
+  margin: 0;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+/* Message preview: the body with its [Figure N] screenshots rendered inline at the referenced step. Read-only;
+   the Edit toggle swaps in the raw textarea for revisions. */
+.draft-body-preview {
+  padding: var(--sp-3) 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-raised);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  max-height: 460px;
+  overflow-y: auto;
+}
+
+/* An ESCALATED answer rendered AS an email — the docs+cases corpus had no answer, so it's drawn from past
+   correspondence (a weaker, informal source). It reads as a quieter bordered note: subject + "John S." sender
+   + date header, the retrieved body, and a "verify" footer. A full neutral border (never an accent bar). */
+.email-answer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+  padding: var(--sp-4) var(--sp-5);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: color-mix(in oklch, var(--info) 5%, var(--surface));
+}
+
+.email-answer__head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  padding-bottom: var(--sp-3);
+  border-bottom: 1px solid color-mix(in oklch, var(--border) 70%, transparent);
+}
+
+.email-answer__eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  color: var(--info);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.email-answer__subject {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 650;
+  line-height: 1.35;
+  color: var(--text-strong);
+  text-wrap: balance;
+}
+
+.email-answer__meta {
+  margin: 0;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.email-answer__verify {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  margin: 0;
+  padding-top: var(--sp-3);
+  border-top: 1px solid color-mix(in oklch, var(--border) 70%, transparent);
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.email-answer__verify svg {
+  flex: none;
+  color: var(--info);
+}
+
+/* Email disclosure only: a PII-scrubbed body preview (contact details redacted + people as "John S." by the
+   reflex before it ever reaches the client). */
+.pd-excerpt {
+  margin: var(--sp-4) 0 0;
+  padding: var(--sp-3) var(--sp-4);
+  border-radius: var(--radius-md);
+  background: var(--surface-raised);
+}
+
+.pd-excerpt__label {
+  display: block;
+  margin-bottom: var(--sp-2);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.pd-excerpt__text {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--text);
+  white-space: pre-wrap;
+}
+
+.draft-inline-fig {
+  display: block;
+  width: 340px;
+  max-width: 100%;
+  margin: var(--sp-2) 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+
+/* The Message label row carries an Edit/Preview toggle on the right. */
+.draft-field .draft-label:has(.draft-edit-toggle) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.draft-edit-toggle {
+  padding: var(--sp-2) 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--accent-text);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.draft-edit-toggle:focus-visible {
+  outline: 2px solid var(--accent-text);
+  outline-offset: 1px;
+}
+
+.draft-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: var(--sp-3) 14px;
+  border: 1px solid color-mix(in oklch, var(--accent) 34%, var(--border));
+  border-radius: var(--radius-sm);
+  background: color-mix(in oklch, var(--accent) 14%, transparent);
+  color: var(--accent-text);
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background var(--dur-quick) var(--ease-out);
+}
+
+.draft-btn:hover {
+  background: color-mix(in oklch, var(--accent) 24%, transparent);
+}
+
+.draft-btn-ghost {
+  border-color: var(--border);
+  background: transparent;
+  color: var(--text-muted);
+}
+
+.draft-btn-ghost:hover {
+  background: var(--overlay);
+  color: var(--text);
+}
+
+@media (pointer: coarse) {
+  .draft-btn {
+    min-height: 44px;
+  }
+}
+
+/* Priority 2: Scoped Document QA & One-Click Draft Email Action */
+.scoped-badge-bar {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  margin: -8px -8px 0 -8px;
+  padding: 6px 14px;
+  background: color-mix(in oklch, var(--accent) 12%, var(--surface-raised));
+  border: none;
+  border-bottom: 1px solid color-mix(in oklch, var(--accent) 25%, var(--border));
+  border-top-left-radius: calc(var(--radius-lg) - 1px);
+  border-top-right-radius: calc(var(--radius-lg) - 1px);
+  font-size: 12px;
+  min-height: 32px;
+}
+
+.scoped-badge-prefix {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--text-strong);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  flex-shrink: 0;
+}
+
+.scoped-pill,
+.scoped-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: var(--sp-1) var(--sp-3);
+  border-radius: var(--radius-pill);
+  background: color-mix(in oklch, var(--accent) 22%, transparent);
+  border: 1px solid color-mix(in oklch, var(--accent) 38%, transparent);
+  color: var(--accent-text);
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 11.5px;
+  line-height: 1.2;
+  flex-shrink: 0;
+}
+
+.scoped-pill-label,
+.scoped-badge-label {
+  font-family: var(--font-mono);
+  max-width: 280px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.scoped-badge-dismiss {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  padding: 0;
+  margin-left: var(--sp-1);
+  border: none;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  opacity: 0.8;
+  transition: opacity var(--dur-quick) var(--ease-out), background var(--dur-quick) var(--ease-out);
+}
+
+.scoped-badge-dismiss:hover {
+  opacity: 1;
+  background: color-mix(in oklch, var(--accent) 35%, transparent);
+}
+
+.scoped-badge-dismiss:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.scoped-badge-hint {
+  color: var(--text-muted);
+  font-size: 11px;
+  margin-left: auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (max-width: 640px) {
+  .scoped-badge-hint {
+    display: none;
+  }
+}
+
+.pd-scope-action-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-3);
+  width: 100%;
+  margin-top: var(--sp-4);
+  margin-bottom: var(--sp-3);
+  padding: var(--sp-3) var(--sp-5);
+  background: color-mix(in oklch, var(--accent) 15%, var(--surface));
+  border: 1px solid color-mix(in oklch, var(--accent) 35%, var(--border));
+  border-radius: var(--radius-md);
+  color: var(--accent-text);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background var(--dur-quick) var(--ease-out), border-color var(--dur-quick) var(--ease-out);
+}
+
+.pd-scope-action-btn:hover {
+  background: color-mix(in oklch, var(--accent) 25%, var(--surface));
+  border-color: var(--accent);
+}
+
+.pd-scope-action-btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+@media (pointer: coarse) {
+  .scoped-badge-dismiss {
+    position: relative;
+  }
+
+  .scoped-badge-dismiss::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .pd-scope-action-btn {
+    min-height: 44px;
+  }
+}
+
+/* --- Priority 3: Field Ergonomics Polish --- */
+
+/* 1. Field Checklist Mode */
+.procedure-progress-bar-wrap {
+  margin: var(--sp-3) 0 var(--sp-4) 0;
+  padding: var(--sp-3) var(--sp-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: color-mix(in oklch, var(--surface) 80%, transparent);
+}
+
+.procedure-progress-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12px;
+  font-weight: 600;
+  margin-bottom: var(--sp-2);
+}
+
+.procedure-progress-label {
+  color: var(--text-strong);
+  letter-spacing: 0.02em;
+}
+
+.procedure-progress-count {
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+}
+
+.procedure-progress-track {
+  width: 100%;
+  height: 6px;
+  background: var(--surface-raised);
+  border-radius: var(--radius-pill);
+  overflow: hidden;
+}
+
+.procedure-progress-fill {
+  width: 100%;
+  height: 100%;
+  transform-origin: left;
+  background: var(--ok);
+  border-radius: var(--radius-pill);
+  transition: transform var(--dur-base) var(--ease-out);
+}
+
+/* Interactive step: [ticker] [number badge] [body] on one row. The ticker sits to the LEFT of the single step
+   number (::before, ordered between them), top-aligned so the 20px box lines up with the badge and first line. */
+.answer-block.step.has-check {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sp-3);
+}
+
+.answer-block.step.has-check .step-check-btn {
+  order: 1;
+}
+
+.answer-block.step.has-check::before {
+  order: 2;
+}
+
+.answer-block.step.has-check .step-body-wrap {
+  order: 3;
+}
+
+.step-check-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  border-radius: var(--radius-sm);
+  color: var(--text-muted);
+  flex-shrink: 0;
+}
+
+/* 44px touch target without disturbing layout — the visible ticker stays a 20px box aligned to the step badge. */
+.step-check-btn::after {
+  content: "";
+  position: absolute;
+  inset: -12px;
+}
+
+.step-check-btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.step-check-box {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  transition:
+    background var(--dur-quick) var(--ease-out),
+    border-color var(--dur-quick) var(--ease-out),
+    color var(--dur-quick) var(--ease-out);
+}
+
+.step-check-btn:hover .step-check-box {
+  border-color: var(--accent);
+}
+
+.step-check-btn.checked .step-check-box {
+  background: var(--ok);
+  border-color: var(--ok);
+  color: var(--accent-fg); /* theme-adapting fg-on-color (dark glyph in dark theme, white in light); was a raw oklch literal that didn't adapt */
+}
+
+.step-body-wrap {
+  flex: 1;
+  min-width: 0;
+}
+
+.answer-block.step.is-step-completed {
+  opacity: 0.72;
+}
+
+.answer-block.step.is-step-completed p {
+  text-decoration: line-through;
+  text-decoration-color: var(--text-muted);
+}
+
+/* 2. Citation Hover Popover */
+.citation-popover-anchor {
+  position: relative;
+  display: inline-block;
+}
+
+.citation-popover-bubble {
+  position: absolute;
+  bottom: calc(100% + var(--sp-3));
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: 280px;
+  padding: var(--sp-3) var(--sp-4);
+  background: var(--overlay);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  box-shadow: 0 4px 16px rgb(0 0 0 / 40%);
+  z-index: var(--z-popover);
+  pointer-events: none;
+  font-size: 12px;
+  animation: popover-fade-in var(--dur-quick) var(--ease-out);
+}
+
+@keyframes popover-fade-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 4px);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+
+.citation-popover-header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--accent-text);
+  font-weight: 600;
+  margin-bottom: var(--sp-1);
+}
+
+.citation-popover-type {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.citation-popover-title {
+  color: var(--text-strong);
+  font-weight: 600;
+  margin-bottom: var(--sp-2);
+}
+
+.citation-popover-hint {
+  color: var(--text-muted);
+  font-size: 11px;
+}
+
+/* 3. Header command search + the shared reveal dropdown card (command search + user settings) */
+
+/* The command search owns the header's flexible middle. Resting, it is a pill trigger pushed to the
+   right of the free space; opened, its field STRETCHES leftward into that free width while the
+   right-side icons stay put. That width growth is the sanctioned max-width layout-transition — it
+   must push neighbours, not overlap them (detector-notices.md §A). */
+.header-search {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.header-search-field {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  width: 100%;
+  max-width: 18rem;
+  min-height: 34px;
+  padding: 0 var(--sp-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  background: color-mix(in oklch, var(--surface-raised) 72%, transparent);
+  color: var(--text-muted);
+  /* max-width is the SANCTIONED expand/push layout-transition (detector-notices.md §A): opening the
+     search must grow the field into the header's free width and reserve that space so the right-side
+     icons stay put — transform can only scale/overlap, it cannot push. */
+  transition: max-width var(--dur-base) var(--ease-out), border-color var(--dur-quick) var(--ease-out), background var(--dur-quick) var(--ease-out);
+}
+
+.header-search-field:hover {
+  border-color: color-mix(in oklch, var(--accent) 40%, var(--border));
+  color: var(--text);
+}
+
+.header-search-field.is-open {
+  max-width: 40rem;
+  border-radius: var(--radius-md);
+  border-color: color-mix(in oklch, var(--accent) 45%, var(--border));
+  background: var(--surface);
+  color: var(--text);
+}
+
+.header-search-icon {
+  flex: none;
+  color: var(--accent-text);
+}
+
+.header-search-trigger {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.header-search-trigger-label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+}
+
+.header-search-kbd {
+  flex: none;
+  padding: var(--sp-1) var(--sp-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+/* Phone: the search rests as an icon (label + kbd hidden) so the title, search, and controls fit; it still
+   expands into its flex space when opened. Placed AFTER the base rules above so source order wins the
+   max-width override. */
+@media (max-width: 767px) {
+  .header-search-field {
+    max-width: 44px;
+  }
+  .header-search-field.is-open {
+    max-width: 100%;
+  }
+  .header-search-trigger-label,
+  .header-search-kbd {
+    display: none;
+  }
+}
+
+.header-search-input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+  outline: none;
+}
+
+.header-search-input::placeholder {
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+.header-search-close {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition:
+    background var(--dur-quick) var(--ease-out),
+    color var(--dur-quick) var(--ease-out);
+}
+
+.header-search-close:hover {
+  background: var(--overlay);
+  color: var(--text);
+}
+
+.header-search-trigger:focus-visible,
+.header-search-close:focus-visible {
+  outline: 2px solid var(--accent-text);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+
+/* The settings avatar anchors its reveal card — position:relative makes the card drop from it. */
+.header-settings {
+  position: relative;
+  flex: none;
+  display: inline-flex;
+}
+
+/* ONE shared dropdown card, used by both the command search and user settings: an opaque token
+   surface (no decorative glass), a real depth shadow (downward offset + soft blur, layered — not a
+   flat halo), a 1px border, and a single authored reveal that drops from the header edge. */
+.header-reveal {
+  position: absolute;
+  top: calc(100% + var(--sp-3));
+  z-index: var(--z-popover);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface-raised);
+  box-shadow:
+    0 16px 40px -12px rgb(0 0 0 / 52%),
+    0 4px 12px -6px rgb(0 0 0 / 44%);
+  overflow: hidden;
+  animation: reveal-drop var(--dur-base) var(--ease-out);
+}
+
+/* Search: the card aligns under the right-aligned field and spans its open footprint. */
+.header-reveal-search {
+  right: 0;
+  width: 100%;
+  max-width: 40rem;
+}
+
+/* Settings: a wider, taller card (it carries tabs); the interior body scrolls inside a capped
+   height so the card never runs off the viewport. */
+.header-reveal-settings {
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  width: min(28rem, calc(100vw - var(--sp-7)));
+  max-height: min(34rem, calc(100vh - 5rem));
+}
+
+@keyframes reveal-drop {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (pointer: coarse) {
+  .header-search-field { min-height: 44px; }
+  .header-search-close { width: 44px; height: 44px; }
+  /* No hardware ⌘K on a touch device — drop the shortcut hint. */
+  .header-search-kbd { display: none; }
+}
+
+.cmd-palette-list {
+  max-height: 360px;
+  overflow-y: auto;
+  padding: var(--sp-2) 0;
+}
+
+.cmd-palette-item {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  width: 100%;
+  min-height: 48px;
+  padding: var(--sp-2) var(--sp-4);
+  border: none;
+  background: transparent;
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+  transition: background var(--dur-quick) var(--ease-out);
+}
+
+.cmd-palette-item:hover,
+.cmd-palette-item.active {
+  background: color-mix(in oklch, var(--accent) 15%, transparent);
+}
+
+.cmd-palette-item.active .cmd-palette-item-title {
+  color: var(--accent-text);
+}
+
+.cmd-palette-item-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  color: var(--accent-text);
+  flex-shrink: 0;
+}
+
+.cmd-palette-item-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.cmd-palette-item-title {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-strong);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cmd-palette-item-hint {
+  font-size: 12px;
+  color: var(--text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cmd-palette-item-category {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  background: var(--surface-raised);
+  padding: var(--sp-1) var(--sp-3);
+  border-radius: var(--radius-pill);
+}
+
+.cmd-palette-empty {
+  padding: var(--sp-6);
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .header-reveal,
+  .header-search-field,
+  .citation-popover-bubble,
+  .procedure-progress-fill {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+
+
+/* ── Guided tour ────────────────────────────────────────────────────────────────────────────────────
+   A first-run walkthrough that points at real controls. It dims the page and cuts a hole around the
+   anchored element, so the thing being described is the thing still lit. Everything below consumes
+   Layer 1–5 tokens; the one raw value is the scrim spread, which is a "cover the viewport" sentinel
+   rather than a spacing decision, so it is named. */
+:root {
+  --tour-scrim-spread: 9999px;
+}
+
+.tour {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-lightbox);
+}
+
+/* The dim for an UN-anchored step (welcome, summary): a plain full-page scrim. */
+.tour-scrim {
+  position: absolute;
+  inset: 0;
+  /* srgb, and mixed toward TRANSPARENT: this has to dim the workspace, not replace it. Mixing a dark
+     --bg toward black produces a fully opaque wash (the UI disappears), and oklch mixes involving a
+     hueless endpoint can wander through magenta — neither is wanted for a neutral scrim. */
+  background: color-mix(in srgb, black 58%, transparent);
+}
+
+/* The dim for an ANCHORED step: an outward shadow of viewport size leaves the rect itself lit. */
+.tour-spotlight {
+  position: fixed;
+  border-radius: var(--radius-lg);
+  box-shadow: 0 0 0 var(--tour-scrim-spread) color-mix(in srgb, black 58%, transparent);
+  outline: 1px solid color-mix(in oklch, var(--accent) 55%, transparent);
+  pointer-events: none;
+  /* Deliberately NOT transitioned. Animating top/left/width/height is a layout animation, and the one
+     case detector-notices.md sanctions is an animation that must PUSH its neighbours — this is a fixed
+     overlay with no neighbours to push, so the exception does not apply. Moving between steps instantly
+     is also the clearer read: the spotlight is a pointer, and a pointer that slides is a pointer you
+     have to wait for. */
+}
+
+.tour-card {
+  position: fixed;
+  width: min(23rem, calc(100vw - var(--sp-8)));
+  padding: var(--sp-6);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  background: var(--surface-raised);
+  box-shadow: 0 var(--sp-3) var(--sp-9) color-mix(in oklch, black 45%, transparent);
+  /* DELIBERATELY NOT ANIMATED. An entrance fade from opacity:0 made the card's visibility depend on an
+     animation completing — and `html.app-hidden` pauses every animation while the tab is backgrounded, so
+     a tour opened in a background tab held its `from` keyframe and rendered a dimmed screen with no
+     instructions on it. The fade bought nothing on a bench; the card simply appears. */
+}
+
+.tour-card:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: var(--sp-1);
+}
+
+/* Un-anchored steps sit in the middle of the viewport. */
+.tour-card.is-centred {
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.tour-progress {
+  margin: 0 0 var(--sp-2);
+  font-size: 0.75rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.tour-title {
+  margin: 0 0 var(--sp-3);
+  font-size: 1.0625rem;
+  line-height: 1.35;
+  color: var(--text-strong);
+}
+
+.tour-body {
+  margin: 0 0 var(--sp-6);
+  font-size: 0.875rem;
+  line-height: 1.55;
+  color: var(--text);
+}
+
+.tour-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-4);
+}
+
+.tour-nav {
+  display: flex;
+  gap: var(--sp-2);
+}
+
+.tour-skip,
+.tour-back,
+.tour-next {
+  min-height: var(--sp-9);
+  padding: var(--sp-2) var(--sp-5);
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 0.8125rem;
+  cursor: pointer;
+  transition: background var(--dur-quick) var(--ease-out), color var(--dur-quick) var(--ease-out),
+    border-color var(--dur-quick) var(--ease-out);
+}
+
+.tour-skip {
+  border-color: transparent;
+}
+
+.tour-skip:hover,
+.tour-back:not(:disabled):hover {
+  color: var(--text);
+  background: color-mix(in oklch, var(--surface) 70%, transparent);
+}
+
+.tour-next {
+  border-color: transparent;
+  background: var(--accent);
+  color: var(--accent-fg);
+  font-weight: 600;
+}
+
+.tour-next:hover {
+  background: color-mix(in oklch, var(--accent) 88%, white);
+}
+
+.tour-back:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.tour-skip:focus-visible,
+.tour-back:focus-visible,
+.tour-next:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: var(--sp-1);
+}
+
+/* Field tablets: a tour is useless if its controls are hard to hit with a gloved thumb. */
+@media (pointer: coarse) {
+  .tour-skip,
+  .tour-back,
+  .tour-next {
+    min-height: 44px;
+    padding-inline: var(--sp-6);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tour-card {
+    animation: none;
+  }
+
+}
+
+/* Reduced transparency: the scrim stops being a blend and becomes an opaque wash, so the dim never
+   relies on translucency to be legible. */
+@media (prefers-reduced-transparency: reduce) {
+  /* Here an OPAQUE wash is the correct answer: the reader asked not to have content showing through. */
+  .tour-scrim {
+    background: var(--bg);
+  }
+
+  .tour-spotlight {
+    box-shadow: 0 0 0 var(--tour-scrim-spread) var(--bg);
+  }
+}
+
+/* ─── User guide ────────────────────────────────────────────────────────────────────────────────────
+   The in-app Field Service Engineer's guide (UserGuide.tsx). A modal reading surface: contents rail on
+   the left, sections on the right. It sits at --z-lightbox because, like the figure viewer, it is a
+   deliberately-opened modal that must cover menus and toasts rather than fight them.
+   Tones on the asides are a left rule plus a coloured title and nothing else — mixing --warn or --danger
+   into a navy surface in oklch interpolates through magenta, which the palette does not contain. */
+.ug-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-lightbox);
+  display: grid;
+  place-items: center;
+  padding: var(--sp-5);
+  background: color-mix(in oklch, var(--bg) 62%, transparent);
+  backdrop-filter: blur(3px);
+  animation: settings-fade var(--dur-base) var(--ease-out);
+}
+
+.ug-dialog {
+  display: flex;
+  flex-direction: column;
+  width: min(1060px, 100%);
+  max-height: min(880px, 92vh);
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  background: var(--surface);
+  box-shadow: 0 30px 70px -30px color-mix(in oklch, var(--bg) 92%, black);
+  animation: settings-slide var(--dur-panel) var(--ease-out);
+}
+
+.ug-head {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--sp-4);
+  padding: var(--sp-5) var(--sp-6);
+  border-bottom: 1px solid var(--border);
+}
+
+.ug-head-mark {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--sp-9);
+  height: var(--sp-9);
+  border-radius: var(--radius-md);
+  background: var(--surface-raised);
+  color: var(--accent-text);
+}
+
+.ug-head-text { min-width: 0; }
+
+.ug-heading {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 650;
+  color: var(--text-strong);
+}
+
+.ug-heading:focus-visible {
+  outline: 2px solid var(--accent-text);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+.ug-head-sub {
+  margin: var(--sp-1) 0 0;
+  font-size: 0.82rem;
+  line-height: 1.35;
+  color: var(--text-muted);
+}
+
+.ug-x {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--sp-9);
+  height: var(--sp-9);
+  margin-left: auto;
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  background: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: background var(--dur-quick) var(--ease-out), color var(--dur-quick) var(--ease-out);
+}
+
+.ug-x:hover {
+  background: var(--surface-raised);
+  color: var(--text);
+}
+
+/* Two columns on a desk, one on a phone — the rail becomes a scrollable strip above the prose. */
+.ug-split {
+  display: grid;
+  grid-template-columns: 232px minmax(0, 1fr);
+  min-height: 0;
+  flex: 1;
+}
+
+.ug-nav {
+  overflow-y: auto;
+  padding: var(--sp-5) var(--sp-4);
+  border-right: 1px solid var(--border);
+  background: var(--bg);
+}
+
+.ug-nav-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ug-nav-link {
+  display: flex;
+  gap: var(--sp-3);
+  width: 100%;
+  min-height: var(--sp-9);
+  align-items: center;
+  padding: var(--sp-2) var(--sp-3);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: 0.84rem;
+  text-align: left;
+  cursor: pointer;
+  transition: background var(--dur-quick) var(--ease-out), color var(--dur-quick) var(--ease-out);
+}
+
+.ug-nav-link:hover { background: var(--surface-raised); color: var(--text); }
+
+.ug-nav-link.is-current {
+  background: var(--surface-raised);
+  color: var(--text-strong);
+  font-weight: 600;
+}
+
+.ug-nav-num {
+  flex: none;
+  color: var(--accent-text);
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+}
+
+.ug-body {
+  overflow-y: auto;
+  padding: var(--sp-7) var(--sp-8) var(--sp-9);
+  scroll-behavior: smooth;
+}
+
+.ug-body:focus-visible { outline: none; }
+
+.ug-standfirst {
+  margin: 0 0 var(--sp-8);
+  padding-bottom: var(--sp-6);
+  border-bottom: 1px solid var(--border);
+  color: var(--text);
+  font-size: 0.98rem;
+  line-height: 1.6;
+}
+
+.ug-section { margin-bottom: var(--sp-10); scroll-margin-top: var(--sp-5); }
+.ug-section:last-of-type { margin-bottom: var(--sp-7); }
+
+.ug-section-title {
+  display: flex;
+  align-items: baseline;
+  gap: var(--sp-4);
+  margin: 0 0 var(--sp-5);
+  font-size: 1.22rem;
+  font-weight: 650;
+  color: var(--text-strong);
+  letter-spacing: -0.01em;
+}
+
+.ug-section-title:focus-visible {
+  outline: 2px solid var(--accent-text);
+  outline-offset: 4px;
+  border-radius: 4px;
+}
+
+.ug-section-num {
+  flex: none;
+  color: var(--accent-text);
+  font-family: var(--font-mono);
+  font-size: 0.86rem;
+  font-weight: 500;
+}
+
+.ug-p {
+  margin: 0 0 var(--sp-5);
+  max-width: 68ch;
+  color: var(--text);
+  font-size: 0.93rem;
+  line-height: 1.65;
+}
+
+.ug-h4 {
+  margin: var(--sp-7) 0 var(--sp-3);
+  font-size: 0.95rem;
+  font-weight: 650;
+  color: var(--text-strong);
+}
+
+.ug-list {
+  margin: 0 0 var(--sp-5);
+  padding-left: var(--sp-6);
+  max-width: 68ch;
+  color: var(--text);
+  font-size: 0.93rem;
+  line-height: 1.65;
+}
+
+.ug-list li + li { margin-top: var(--sp-4); }
+
+/* Things an engineer types, shown as typed. Monospace separates them from the prose around them. */
+.ug-examples {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  margin: 0 0 var(--sp-5);
+  padding: 0;
+  list-style: none;
+  max-width: 68ch;
+}
+
+.ug-examples li {
+  padding: var(--sp-3) var(--sp-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--text-strong);
+  font-family: var(--font-mono);
+  font-size: 0.84rem;
+  line-height: 1.5;
+}
+
+.ug-examples q { quotes: none; }
+
+.ug-figure {
+  margin: 0 0 var(--sp-6);
+  max-width: 100%;
+}
+
+.ug-figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--bg);
+}
+
+.ug-figure figcaption {
+  margin-top: var(--sp-3);
+  max-width: 68ch;
+  color: var(--text-muted);
+  font-size: 0.83rem;
+  line-height: 1.55;
+}
+
+/* A table is the one thing allowed to outgrow the column, in its own scroller. */
+.ug-table-wrap {
+  margin: 0 0 var(--sp-6);
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+}
+
+.ug-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.87rem;
+}
+
+.ug-table thead th {
+  padding: var(--sp-3) var(--sp-4);
+  border-bottom: 1px solid var(--border);
+  background: var(--surface-raised);
+  color: var(--text-muted);
+  font-size: 0.76rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-align: left;
+  text-transform: uppercase;
+}
+
+.ug-table tbody th,
+.ug-table tbody td {
+  padding: var(--sp-4);
+  border-top: 1px solid var(--border);
+  color: var(--text);
+  font-weight: 400;
+  line-height: 1.55;
+  text-align: left;
+  vertical-align: top;
+}
+
+.ug-table tbody th { color: var(--text-strong); font-weight: 600; }
+.ug-table tbody tr:first-child th,
+.ug-table tbody tr:first-child td { border-top: 0; }
+
+.ug-keys kbd {
+  display: inline-block;
+  padding: var(--sp-1) var(--sp-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-raised);
+  color: var(--text-strong);
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  white-space: nowrap;
+}
+
+.ug-aside {
+  margin: 0 0 var(--sp-6);
+  padding: var(--sp-4) var(--sp-5);
+  max-width: 68ch;
+  border-radius: var(--radius-lg);
+  background: var(--surface-raised);
+}
+
+.ug-aside-title {
+  margin: 0 0 var(--sp-2);
+  font-size: 0.86rem;
+  font-weight: 650;
+  color: var(--info);
+}
+
+.ug-aside-caution .ug-aside-title { color: var(--warn); }
+.ug-aside-limit .ug-aside-title { color: var(--danger); }
+
+.ug-aside-text {
+  margin: 0;
+  color: var(--text);
+  font-size: 0.89rem;
+  line-height: 1.6;
+}
+
+.ug-colophon {
+  margin: 0;
+  padding-top: var(--sp-6);
+  border-top: 1px solid var(--border);
+  color: var(--text-muted);
+  font-size: 0.82rem;
+  line-height: 1.55;
+}
+
+.ug-colophon code {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+}
+
+/* The guide is read on a phone at a bench as often as on a laptop: one column, rail on top. */
+@media (max-width: 760px) {
+  .ug-scrim { padding: 0; }
+
+  .ug-dialog {
+    max-height: 100%;
+    height: 100%;
+    border: 0;
+    border-radius: 0;
+  }
+
+  .ug-split { grid-template-columns: minmax(0, 1fr); }
+
+  .ug-nav {
+    overflow-x: auto;
+    max-height: 30vh;
+    border-right: 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .ug-body { padding: var(--sp-6) var(--sp-5) var(--sp-8); }
+  .ug-head { padding: var(--sp-4) var(--sp-5); }
+}
+
+/* A coarse pointer gets 44px targets on both the rail and the close button. */
+@media (pointer: coarse) {
+  .ug-nav-link { min-height: 44px; }
+  .ug-x { width: 44px; height: 44px; }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .ug-scrim {
+    background: var(--bg);
+    backdrop-filter: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ug-scrim,
+  .ug-dialog { animation: none; }
+  .ug-body { scroll-behavior: auto; }
+}
+
+/* ── Auth screens (sign in / first-run setup) ───────────────────────────────────────────────────────
+   The only thing an unauthenticated visitor sees (ADR-0017). It renders OUTSIDE .app-shell, so it
+   carries its own ground rather than inheriting the frame's tint — a screen that inherited the frame
+   would show chrome for an app the person cannot reach yet.
+
+   It borrows .settings-input / .settings-label / .settings-hint / .settings-note-error / .settings-save
+   rather than restyling them. That is the house pattern (AdminEscalationModal did the same across
+   module boundaries) and it matters here for one concrete reason: .settings-input already carries its
+   own :focus-visible ring, and the global ring selector covers `button, textarea, .inline-entity` but
+   NOT `input` — so a new input class would have shipped without a visible focus state. */
+.auth-screen {
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: var(--sp-6);
+  background: var(--bg);
+  color: var(--text);
+}
+
+.auth-card {
+  width: min(420px, 100%);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-6);
+  padding: var(--sp-8) var(--sp-7);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+
+.auth-head {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: var(--sp-4);
+}
+
+.auth-mark {
+  display: inline-flex;
+  color: var(--accent-text);
+}
+
+/* 17px rather than a token: there are no --fs-* tokens in this stylesheet (the typography doc names
+   some, but none are declared), so the house rule is to match the nearest sibling's literal. This sits
+   one step above the 15px base, which is what every other card heading does. */
+.auth-title {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 650;
+  color: var(--text-strong);
+}
+
+.auth-head-icon {
+  display: inline-flex;
+  color: var(--text-muted);
+}
+
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-5);
+}
+
+/* The action row is right-aligned and full-width on its own line, so the primary action is the last
+   thing in the reading order rather than competing with a field. */
+.auth-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--sp-4);
+}
+
+.auth-actions .settings-save {
+  min-width: 140px;
+}
+
+/* A text button, not a second primary: creating the first administrator is a once-ever action and must
+   not look like the equal of signing in. */
+.auth-link {
+  align-self: flex-start;
+  padding: var(--sp-2) 0;
+  border: 0;
+  background: none;
+  color: var(--accent-text);
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.auth-link:hover {
+  text-decoration: underline;
+}
+
+/* The standing note under the form, quieter than a hint attached to a field. */
+.auth-foot {
+  margin: 0;
+  padding-top: var(--sp-4);
+  border-top: 1px solid var(--border);
+}
+
+/* Coarse pointers: both targets are opt-in per class in this stylesheet, and have shipped missed before
+   (.admin-ghost-btn went out at ~36px). The text button needs it as much as the button does — it is the
+   only route to first-run setup. */
+@media (pointer: coarse) {
+  .auth-actions .settings-save,
+  .auth-link {
+    min-height: 44px;
+  }
+}
+
+/* A reduced-transparency reader gets a solid card. There is no backdrop-filter here to remove, so this
+   only pins the surface against a future one being added above it. */
+@media (prefers-reduced-transparency: reduce) {
+  .auth-card {
+    background: var(--bg);
+    backdrop-filter: none;
+  }
+}
+
+/* No entrance animation to suppress: the card is visible by default, which is the rule motion.md states
+   and that the guided tour had to learn the hard way — an opacity 0 → 1 entrance made visibility depend
+   on an animation completing, and a backgrounded tab (html.app-hidden pauses animation) showed a dimmed
+   screen with no content. A sign-in screen must never be the thing that happens to be mid-fade. */
+@media (prefers-reduced-motion: reduce) {
+  .auth-card,
+  .auth-link {
+    animation: none;
+    transition: none;
+  }
+}
+
+/* ── Admin data table ───────────────────────────────────────────────────────────────────────────────
+   The FIRST .admin-table in this stylesheet. components.md has specified it for a while — scoped
+   headers, uppercase micro labels, tabular figures, right-aligned numerics, per-row actions, horizontal
+   scroll under 720px — and nothing had needed one: the admin plane rendered records as .admin-card
+   bentos and <dl class="admin-kv"> key/value grids, which suit one record and not a list of them.
+
+   It is built from .canvas-table (the chat surface's only real table) rather than from scratch, so the
+   two agree on cell padding, zebra banding and the sticky header. What is added here is what a DIRECTORY
+   needs and a reference table does not: editable cells, an actions column, and a status that is a
+   control rather than a value. */
+.admin-table-scroll {
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+}
+
+.admin-table-scroll:focus-visible {
+  outline: 2px solid var(--accent-text);
+  outline-offset: 2px;
+}
+
+.admin-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.admin-table th,
+.admin-table td {
+  padding: var(--sp-3);
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  vertical-align: top;
+}
+
+/* The sticky header keeps the column meaning in view while a long directory scrolls. 650 rather than
+   600 weight matches .canvas-table's header: a directory is read by scanning the body, so the header
+   should be legible without competing with it. */
+.admin-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--surface-raised);
+  color: var(--text-muted);
+  font-size: 11px;
+  font-weight: 650;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.admin-table tbody tr:last-child th,
+.admin-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.admin-table tbody tr:nth-child(even) {
+  background: var(--surface);
+}
+
+/* A row header is the PERSON, so it is a <th scope="row"> rather than a cell: it is what the other
+   cells in that row are about, and a screen reader announces it with each of them. */
+.admin-table tbody th {
+  font-weight: 500;
+  color: var(--text-strong);
+}
+
+.admin-table-num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.admin-table-meta {
+  display: block;
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+/* An in-cell control is denser than the same control in a form: a table row that used form padding
+   would be twice as tall and halve how much of the directory fits on screen. 6px is on the 2px
+   sub-grid, which layout.md sanctions for component padding. */
+.admin-table-input {
+  padding: 6px var(--sp-3);
+  font-size: 13px;
+}
+
+.admin-table-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+  align-items: center;
+}
+
+.admin-table-reset {
+  margin-top: var(--sp-3);
+}
+
+/* A destructive action is marked by COLOUR ONLY on hover and focus, not at rest. A row of permanently
+   red buttons reads as a page full of warnings and stops being a signal; the two-click confirm is what
+   actually prevents the mistake. */
+.admin-ghost-btn--danger:hover,
+.admin-ghost-btn--danger:focus-visible {
+  color: var(--danger);
+  border-color: var(--danger);
+}
+
+/* Visually hidden but announced: an actions column with an empty header reads as an unlabelled column.
+   The clip-path pairing is the standard technique — display:none would remove it from the accessibility
+   tree too, which is the opposite of the intent. */
+.admin-table-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Coarse pointers: per-class, as everything else in this stylesheet is, and these are the controls an
+   operator uses on a tablet beside an instrument. */
+@media (pointer: coarse) {
+  .admin-table-actions button,
+  .admin-table-input {
+    min-height: 44px;
+  }
+}
+
+/* Icon-only row actions for the user directory.
+   Square, so a row of them reads as one control group rather than three differently-sized words. Every
+   one carries an aria-label naming the action AND the person — see AdminUsers.tsx for why that is not
+   optional in a table with one row per account. */
+.admin-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-raised);
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: color var(--dur-quick) var(--ease-out), border-color var(--dur-quick) var(--ease-out);
+}
+
+.admin-icon-btn:hover:not(:disabled),
+.admin-icon-btn:focus-visible:not(:disabled) {
+  color: var(--text-strong);
+  border-color: var(--accent-text);
+}
+
+.admin-icon-btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+/* Danger is carried on hover and focus at rest, so a directory is not a wall of red. */
+.admin-icon-btn--danger:hover:not(:disabled),
+.admin-icon-btn--danger:focus-visible:not(:disabled) {
+  color: var(--danger);
+  border-color: var(--danger);
+}
+
+/* ARMED is a persistent state, so it holds its colour without hover: the whole point is that it is
+   visible when the pointer has moved away, and that a second click is understood to be destructive. */
+.admin-icon-btn--danger.is-armed {
+  color: var(--danger);
+  border-color: var(--danger);
+}
+
+@media (pointer: coarse) {
+  .admin-icon-btn {
+    width: 44px;
+    height: 44px;
+  }
+}
+
+/* "optional" beside a field label. Quieter than the label and in the label's own baseline, so the
+   field reads as one thing rather than two — a separate hint line saying "optional" would compete with
+   the hint that explains what the field is for. */
+.auth-optional {
+  margin-left: var(--sp-2);
+  color: var(--text-muted);
+  font-size: 11px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+/* A label with a marker beside it. The marker is a SIBLING of the <label>, not a child: inside it, the
+   label's text content becomes part of the field's accessible name ("Username optional"), which is both
+   wrong to announce and brittle to look up by. */
+.settings-label-row {
+  display: flex;
+  align-items: baseline;
+  gap: var(--sp-2);
+}
+
+/* A password input with a reveal button tucked inside its right edge.
+   The button is positioned over the field rather than placed beside it, so the input keeps its full
+   width and the row does not grow a second column — which matters in the directory, where this sits in
+   a table cell. The input reserves room for it with padding, so a long password never slides under. */
+.password-field {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.password-field-input {
+  padding-right: calc(var(--sp-8) + var(--sp-2));
+}
+
+.password-field-reveal {
+  position: absolute;
+  right: var(--sp-2);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: color var(--dur-quick) var(--ease-out);
+}
+
+.password-field-reveal:hover:not(:disabled),
+.password-field-reveal:focus-visible:not(:disabled) {
+  color: var(--text-strong);
+}
+
+.password-field-reveal:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+/* Coarse pointers get a 44px target, which is wider than the 28px visual: the button grows outward
+   over the field's padding rather than pushing the glyph around, so the hit area is honest without the
+   icon appearing to move between devices. */
+@media (pointer: coarse) {
+  .password-field-reveal {
+    width: 44px;
+    height: 44px;
+  }
+
+  .password-field-input {
+    padding-right: calc(var(--sp-10) + var(--sp-2));
+  }
+}
+
+/* A small state chip inside a directory cell. Warn-coloured rather than danger: a handover password
+   that has not been replaced yet is a thing to follow up, not a fault. */
+.admin-table-chip {
+  display: inline-block;
+  margin-top: var(--sp-2);
+  padding: 2px var(--sp-2);
+  border-radius: var(--radius-pill);
+  background: var(--surface-raised);
+  color: var(--warn);
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}

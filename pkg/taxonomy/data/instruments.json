@@ -1,0 +1,24 @@
+{
+ "families": [
+  {
+   "id": "arbor",
+   "name": "Arbor",
+   "members": ["aspen", "spruce", "ginkgo", "vine", "dogwood"]
+  },
+  {
+   "id": "standalone",
+   "name": "Standalone",
+   "members": ["maple", "bioanalyzer"]
+  }
+ ],
+ "instruments": [
+  {"id": "ginkgo", "name": "Ginkgo", "family": "arbor", "flow_line": true, "aliases": ["ginkgo"]},
+  {"id": "spruce", "name": "Spruce", "family": "arbor", "flow_line": true, "aliases": ["spruce"]},
+  {"id": "vine", "name": "Vine", "family": "arbor", "flow_line": true, "aliases": ["vine"]},
+  {"id": "aspen", "name": "Aspen", "family": "arbor", "flow_line": true, "aliases": ["aspen"]},
+  {"id": "dogwood", "name": "Dogwood", "family": "arbor", "flow_line": false, "aliases": ["dogwood"]},
+  {"id": "maple", "name": "Maple", "family": "standalone", "flow_line": false, "aliases": ["maple"]},
+  {"id": "bioanalyzer", "name": "Bioanalyzer", "family": "standalone", "flow_line": false, "aliases": ["bioanalyzer"]}
+ ],
+ "portfolio": "{organisation} makes Arbor flow-electroporation instruments — Aspen, Spruce, Ginkgo, Vine — which share a Windows-based UI, plus the Arbor Dogwood (its own Dogwood Designer software) and standalone systems (Maple qPCR, Bioanalyzer)."
+}

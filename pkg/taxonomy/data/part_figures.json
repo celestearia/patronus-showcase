@@ -1,0 +1,821 @@
+[
+ {
+  "part_id": "15-pin-serial-cable",
+  "instrument_id": "",
+  "image": "Arbor_Pump_Assembly_Replacement_Rev_1-pdfimg-004-083.jpg",
+  "kind": "photo",
+  "evidence": "curated"
+ },
+ {
+  "part_id": "air-bag",
+  "instrument_id": "",
+  "image": "MAN_60028_TM-2_Operation_Manual_Rev_2.0__CUSTOMER_-pdfimg-005-003.jpg",
+  "kind": "photo",
+  "evidence": "curated"
+ },
+ {
+  "part_id": "backup-power-supply",
+  "instrument_id": "",
+  "image": "MAN_60043_ASPEN_2nd_Gen_Operation_Manual_Rev_1.0__CUSTOMER_-pdfimg-035-064.jpg",
+  "kind": "photo",
+  "evidence": "curated"
+ },
+ {
+  "part_id": "backup-power-supply",
+  "instrument_id": "aspen",
+  "image": "MAN_60043_ASPEN_2nd_Gen_Operation_Manual_Rev_1.0__CUSTOMER_-pdfimg-035-064.jpg",
+  "kind": "photo",
+  "evidence": "document_provenance"
+ },
+ {
+  "part_id": "backup-power-supply",
+  "instrument_id": "spruce",
+  "image": "MAN_60020_SPRUCE_CE_Operation_Manual_Rev_9.0__CUSTOMER_-pdfimg-062-082.jpg",
+  "kind": "photo",
+  "evidence": "document_provenance"
+ },
+ {
+  "part_id": "backup-power-supply",
+  "instrument_id": "vine",
+  "image": "MAN_60016_VINE_Operation_Manual_Rev_2.0__CUSTOMER_-pdfimg-046-052.jpg",
+  "kind": "photo",
+  "evidence": "document_provenance"
+ },
+ {
+  "part_id": "barcode-reader",
+  "instrument_id": "",
+  "image": "Arbor_Barcode_Reader_Troubleshooting_Replacement_Rev_1-pdfimg-003-039.jpg",
+  "kind": "photo",
+  "evidence": "curated"
+ },
+ {
+  "part_id": "barcode-reader-assembly",
+  "instrument_id": "",
+  "image": "Arbor_Barcode_Reader_Troubleshooting_Replacement_Rev_1-pdfimg-013-156.jpg",
+  "kind": "photo",
+  "evidence": "curated"
+ },
+ {
+  "part_id": "cable-jack",
+  "instrument_id": "",
+  "image": "SW3.1_Upgrade_Instructions-pdfimg-005-018.jpg",
+  "kind": "photo",
+  "evidence": "curated"
+ },
+ {
+  "part_id": "calibration-port",
+  "instrument_id": "",
+  "image": "MAN-57_Matrix_Calibration_Procedure_v1.0-pdfimg-005-003.png",
+  "kind": "photo",
+  "evidence": "curated"
+ },
+ {
+  "part_id": "cannula",
+  "instrument_id": "",
+  "image": "BIO_50038_Large_Volume_Electroloading_mRNA_into_imDC-pdfimg-005-054.jpg",
+  "kind": "photo",
+  "evidence": "curated"
+ },
+ {
+  "part_id": "cl-1-1-processing-assembly",
+  "instrument_id": "",
+  "image": "Attachment_60100_REV4_-_Arbor_Vine_Flow_Electroporation_System_Operating_Manual-pdfimg-011-032.jpg",
+  "kind": "photo",
+  "evidence": "curated"
+ },
+ {
+  "part_id": "cl-1-1-processing-assembly",
+  "instrument_id": "aspen",
+  "image": "MAN_60043_ASPEN_2nd_Gen_Operation_Manual_Rev_1.0__CUSTOMER_-pdfimg-023-042.jpg",
+  "kind": "photo",
+  "evidence": "document_provenance"
+ },
+ {
+  "part_id": "cl-1-1-processing-assembly",
+  "instrument_id": "ginkgo",
+  "image": "Attachment_60068_REV11_-_Arbor_Ginkgo_Flow_Electroporation_System_Operating_Manual-pdfimg-067-424.jpg",
+  "kind": "photo",
+  "evidence": "document_provenance"
+ },
+ {
+  "part_id": "cl-1-1-processing-assembly",
+  "instrument_id": "spruce",
+  "image": "MAN_60020_SPRUCE_CE_Operation_Manual_Rev_9.0__CUSTOMER_-pdfimg-025-032.jpg",
+  "kind": "photo",
+  "evidence": "document_provenance"
+ },
+ {
+  "part_id": "cl-1-1-processing-assembly",
+  "instrument_id": "vine",
+  "image": "Attachment_60100_REV4_-_Arbor_Vine_Flow_Electroporation_System_Operating_Manual-pdfimg-011-032.jpg",
+  "kind": "photo",
+  "evidence": "document_provenance"
+ },
+ {
+  "part_id": "cl-2",
+  "instrument_id": "",
+  "image": "MAN_60035_SPRUCE_2nd_Gen_Operation_Manual_Rev_4.0__CUSTOMER_-pdfimg-044-540.jpg",
+  "kind": "photo",
+  "evidence": "curated"
+ },
+ {
+  "part_id": "cl-2",
+  "instrument_id": "spruce",
+  "image": "MAN_60035_SPRUCE_2nd_Gen_Operation_Manual_Rev_4.0__CUSTOMER_-pdfimg-044-540.jpg",
+  "kind": "photo",
+  "evidence": "document_provenance"
+ },
+ {
+  "part_id": "cl-2-flow-processing-assembly",
+  "instrument_id": "",
+  "image": "Attachment_60069_REV11_-_Arbor_Spruce_Flow_Electroporation_System_Operating_Manual-pdfimg-010-037.jpg",
+  "kind": "photo",
+  "evidence": "curated"
+ },
+ {
+  "part_id": "cl-2-flow-processing-assembly",
+  "instrument_id": "spruce",
+  "image": "Attachment_60069_REV11_-_Arbor_Spruce_Flow_Electroporation_System_Operating_Manual-pdfimg-010-037.jpg",
+  "kind": "photo",
+  "evidence": "document_provenance"
+ },
+ {
+  "part_id": "cl-2-processing-assembly",
+  "instrument_id": "",
+  "image": "MAN_60014_Acme_GT_Operation_Manual_Rev_5.0__CUSTOMER_-pdfimg-011-011.jpg",
+  "kind": "photo",
+  "evidence": "curated"
+ },
+ {
+  "part_id": "cl-2-processing-assembly",
+  "instrument_id": "spruce",
+  "image": "MAN_60020_SPRUCE_CE_Operation_Manual_Rev_9.0__CUSTOMER_-pdfimg-011-011.jpg",
+  "kind": "photo",
+  "evidence": "document_provenance"
+ },
+ {
+  "part_id": "cl-2-processing-chamber",
+  "instrument_id": "",
+  "image": "MAN_60020_SPRUCE_CE_Operation_Manual_Rev_9.0__CUSTOMER_-pdfimg-044-062.jpg",
+  "kind": "photo",
+  "evidence": "curated"
+ },
+ {
+  "part_id": "cl-2-processing-chamber",
+  "instrument_id": "spruce",
+  "image": "MAN_60020_SPRUCE_CE_Operation_Manual_Rev_9.0__CUSTOMER_-pdfimg-044-062.jpg",
+  "kind": "photo",
+  "evidence": "document_provenance"
+ },
+ {
+  "part_id": "cmos-battery",
+  "instrument_id": "",
+  "image": "Arbor_Power_up_inspection_points_Rev._20250423-pdfimg-013-049.jpg",
+  "kind": "photo",
+  "evidence": "curated"
+ },
+ {
+  "part_id": "collection-bag",
+  "instrument_id": "",
+  "image": "MAN_60014_Acme_GT_Operation_Manual_Rev_5.0__CUSTOMER_-pdfimg-041-050.jpg",
+  "kind": "photo",
+  "evidence": "curated"
+ },
+ {
+  "part_id": "collection-bag",
+  "instrument_id": "spruce",
+  "image": "MAN_60020_SPRUCE_CE_Operation_Manual_Rev_9.0__CUSTOMER_-pdfimg-046-065.jpg",
+  "kind": "photo",
+  "evidence": "document_provenance"
+ },
+ {
+  "part_id": "connector",
+  "instrument_id": "",
+  "image": "Instruction_Sheet-_Arbor_Power_up_inspection_points-pdfimg-003-008.jpg",
+  "kind": "photo",
+  "evidence": "curated"
+ },
+ {
+  "part_id": "connectors",
+  "instrument_id": "",
+  "image": "MAN_60014_Acme_GT_Operation_Manual_Rev_5.0__CUSTOMER_-pdfimg-038-044.jpg",
+  "kind": "photo",
+  "evidence": "curated"
+ },
+ {
+  "part_id": "cover-panel",
+  "instrument_id": "",
+  "image": "Arbor_Cover_Aspen_-_Spruce_-_Ginkgo_Removal_Rev.1-pdfimg-001-004.jpg",
+  "kind": "photo",
+  "evidence": "curated"
+ },
+ {
+  "part_id": "cover-panel",
+  "instrument_id": "aspen",
+  "image": "Arbor_Cover_Aspen_-_Spruce_-_Ginkgo_Removal_Rev.1-pdfimg-001-004.jpg",
+  "kind": "photo",
+  "evidence": "document_provenance"
+ },
+ {
+  "part_id": "cover-panel",
+  "instrument_id": "ginkgo",
+  "image": "Arbor_Cover_Aspen_-_Spruce_-_Ginkgo_Removal_Rev.1-pdfimg-001-004.jpg",
+  "kind": "photo",
+  "evidence": "document_provenance"
+ },
+ {
+  "part_id": "cover-panel",
+  "instrument_id": "spruce",
+  "image": "Arbor_Cover_Aspen_-_Spruce_-_Ginkgo_Removal_Rev.1-pdfimg-001-004.jpg",
+  "kind": "photo",
+  "evidence": "document_provenance"
+ },
+ {
+  "part_id": "current-sensor",
+  "instrument_id": "",
+  "image": "Arbor_Current_Sensor_Replacement_Rev_A-pdfimg-002-025.jpg",
+  "kind": "photo",
+  "evidence": "curated"
+ },
+ {
+  "part_id": "daq-board",
+  "instrument_id": "",
+  "image": "Arbor_DAQ_Board_Assy_Replacement_Rev_A-pdfimg-003-045.jpg",
+  "kind": "photo",
+  "evidence": "curated"
+ },
+ {
+  "part_id": "daq-board-connector",
+  "instrument_id": "",
+  "image": "Arbor_DAQ_Board_Assy_Replacement_Rev_A-pdfimg-003-056.jpg",
+  "kind": "photo",
+  "evidence": "curated"
+ },
+ {
+  "part_id": "electrical-connection",
+  "instrument_id": "",
+  "image": "MAN_60016_VINE_Operation_Manual_Rev_2.0__CUSTOMER_-pdfimg-018-020.jpg",
+  "kind": "photo",
+  "evidence": "curated"
+ },
+ {
+  "part_id": "electrical-connection",
+  "instrument_id": "vine",
+  "image": "MAN_60016_VINE_Operation_Manual_Rev_2.0__CUSTOMER_-pdfimg-018-020.jpg",
+  "kind": "photo",
+  "evidence": "document_provenance"
+ },
+ {
+  "part_id": "electrical-connections",
+  "instrument_id": "",
+  "image": "Attachment_60069_REV11_-_Arbor_Spruce_Flow_Electroporation_System_Operating_Manual-pdfimg-067-465.jpg",
+  "kind": "photo",
+  "evidence": "curated"
+ },
+ {
+  "part_id": "electrical-connections",
+  "instrument_id": "spruce",
+  "image": "Attachment_60069_REV11_-_Arbor_Spruce_Flow_Electroporation_System_Operating_Manual-pdfimg-067-465.jpg",
+  "kind": "photo",
+  "evidence": "document_provenance"
+ },
+ {
+  "part_id": "electroporation-buffer-bag",
+  "instrument_id": "",
+  "image": "Attachment_60068_REV11_-_Arbor_Ginkgo_Flow_Electroporation_System_Operating_Manual-pdfimg-012-051.jpg",
+  "kind": "photo",
+  "evidence": "curated"
+ },
+ {
+  "part_id": "electroporation-buffer-bag",
+  "instrument_id": "ginkgo",
+  "image": "Attachment_60068_REV11_-_Arbor_Ginkgo_Flow_Electroporation_System_Operating_Manual-pdfimg-012-051.jpg",
+  "kind": "photo",
+  "evidence": "document_provenance"
+ },
+ {
+  "part_id": "eli70-ipc-board",
+  "instrument_id": "",
+  "image": "Arbor_PA_Door_Repair_Rev_A-pdfimg-002-026.jpg",
+  "kind": "photo",
+  "evidence": "curated"
+ },
+ {
+  "part_id": "ep-processing-chamber",
+  "instrument_id": "",
+  "image": "BIO_50038_Large_Volume_Electroloading_mRNA_into_imDC-pdfimg-006-056.jpg",
+  "kind": "photo",
+  "evidence": "curated"
+ },
+ {
+  "part_id": "flow-pack",
+  "instrument_id": "",
+  "image": "Guidance_for_Flow_PA_Stopping_Mid-Process-pdfimg-001-004.jpg",
+  "kind": "photo",
+  "evidence": "curated"
+ },
+ {
+  "part_id": "flow-processing-assembly",
+  "instrument_id": "",
+  "image": "Attachment_60069_REV11_-_Arbor_Spruce_Flow_Electroporation_System_Operating_Manual-pdfimg-009-031.jpg",
+  "kind": "photo",
+  "evidence": "curated"
+ },
+ {
+  "part_id": "flow-processing-assembly",
+  "instrument_id": "ginkgo",
+  "image": "Attachment_60068_REV11_-_Arbor_Ginkgo_Flow_Electroporation_System_Operating_Manual-pdfimg-010-033.jpg",
+  "kind": "photo",
+  "evidence": "document_provenance"
+ },
+ {
+  "part_id": "flow-processing-assembly",
+  "instrument_id": "spruce",
+  "image": "Attachment_60069_REV11_-_Arbor_Spruce_Flow_Electroporation_System_Operating_Manual-pdfimg-009-031.jpg",
+  "kind": "photo",
+  "evidence": "document_provenance"
+ },
+ {
+  "part_id": "flow-processing-assembly",
+  "instrument_id": "vine",
+  "image": "Attachment_60100_REV4_-_Arbor_Vine_Flow_Electroporation_System_Operating_Manual-pdfimg-010-026.jpg",
+  "kind": "photo",
+  "evidence": "document_provenance"
+ },
+ {
+  "part_id": "front-panel",
+  "instrument_id": "",
+  "image": "MAN_60035_SPRUCE_2nd_Gen_Operation_Manual_Rev_4.0__CUSTOMER_-pdfimg-025-034.jpg",
+  "kind": "photo",
+  "evidence": "curated"
+ },
+ {
+  "part_id": "front-panel",
+  "instrument_id": "spruce",
+  "image": "MAN_60035_SPRUCE_2nd_Gen_Operation_Manual_Rev_4.0__CUSTOMER_-pdfimg-025-034.jpg",
+  "kind": "photo",
+  "evidence": "document_provenance"
+ },
+ {
+  "part_id": "front-panel-mounting-plate",
+  "instrument_id": "",
+  "image": "Arbor_PA_Door_Repair_Rev_A-pdfimg-006-096.jpg",
+  "kind": "photo",
+  "evidence": "curated"
+ },
+ {
+  "part_id": "hall-effect-sensor",
+  "instrument_id": "",
+  "image": "Arbor_OC_Adapter_Replacement_Rev_1-pdfimg-003-068.jpg",
+  "kind": "photo",
+  "evidence": "curated"
+ },
+ {
+  "part_id": "hv-control-board",
+  "instrument_id": "",
+  "image": "Arbor_HV_Power_Supply_Assembly_Rev_B-pdfimg-002-155.jpg",
+  "kind": "photo",
+  "evidence": "curated"
+ },
+ {
+  "part_id": "led-board",
+  "instrument_id": "",
+  "image": "Instruction_Sheet-_Arbor_Power_up_inspection_points_Rev._20250423-pdfimg-009-036.png",
+  "kind": "drawing",
+  "evidence": "curated"
+ },
+ {
+  "part_id": "main-output-wires",
+  "instrument_id": "",
+  "image": "Arbor_PA_Door_Repair_Rev_A-pdfimg-003-069.jpg",
+  "kind": "photo",
+  "evidence": "curated"
+ },
+ {
+  "part_id": "microswitch",
+  "instrument_id": "",
+  "image": "Arbor_Pump_Assembly_Replacement_Rev_1-pdfimg-006-105.jpg",
+  "kind": "photo",
+  "evidence": "curated"
+ },
+ {
+  "part_id": "oc-adapter",
+  "instrument_id": "",
+  "image": "Arbor_OC_Adapter_Replacement_Rev_1-pdfimg-002-026.jpg",
+  "kind": "photo",
+  "evidence": "curated"
+ },
+ {
+  "part_id": "oc-adapter-assembly",
+  "instrument_id": "",
+  "image": "Arbor_OC_Adapter_Replacement_Rev_1-pdfimg-006-096.jpg",
+  "kind": "photo",
+  "evidence": "curated"
+ },
+ {
+  "part_id": "oc-processing-assembly",
+  "instrument_id": "",
+  "image": "MAN_60043_ASPEN_2nd_Gen_Operation_Manual_Rev_1.0__CUSTOMER_-pdfimg-017-026.jpg",
+  "kind": "photo",
+  "evidence": "curated"
+ },
+ {
+  "part_id": "oc-processing-assembly",
+  "instrument_id": "aspen",
+  "image": "MAN_60043_ASPEN_2nd_Gen_Operation_Manual_Rev_1.0__CUSTOMER_-pdfimg-017-026.jpg",
+  "kind": "photo",
+  "evidence": "document_provenance"
+ },
+ {
+  "part_id": "pa-door",
+  "instrument_id": "",
+  "image": "Arbor_PA_Door_Repair_Rev_A-pdfimg-007-113.jpg",
+  "kind": "photo",
+  "evidence": "curated"
+ },
+ {
+  "part_id": "pa-door-assembly",
+  "instrument_id": "",
+  "image": "Arbor_PA_Door_Repair_Rev_A-pdfimg-001-004.jpg",
+  "kind": "photo",
+  "evidence": "curated"
+ },
+ {
+  "part_id": "pinch-valve",
+  "instrument_id": "",
+  "image": "Guidance_for_Flow_PA_Stopping_Mid-Process-pdfimg-005-031.jpg",
+  "kind": "photo",
+  "evidence": "curated"
+ },
+ {
+  "part_id": "pinch-valve",
+  "instrument_id": "spruce",
+  "image": "MAN_60020_SPRUCE_CE_Operation_Manual_Rev_9.0__CUSTOMER_-pdfimg-045-064.jpg",
+  "kind": "photo",
+  "evidence": "document_provenance"
+ },
+ {
+  "part_id": "pinch-valve",
+  "instrument_id": "vine",
+  "image": "MAN_60016_VINE_Operation_Manual_Rev_2.0__CUSTOMER_-pdfimg-033-041.jpg",
+  "kind": "photo",
+  "evidence": "document_provenance"
+ },
+ {
+  "part_id": "power-button",
+  "instrument_id": "",
+  "image": "Technical_Support_Guide_Rev.A_Customer_Troubleshooting-pdfimg-002-016.jpg",
+  "kind": "photo",
+  "evidence": "curated"
+ },
+ {
+  "part_id": "power-cable",
+  "instrument_id": "",
+  "image": "Technical_Support_Guide_Rev.A-pdfimg-021-208.jpg",
+  "kind": "photo",
+  "evidence": "curated"
+ },
+ {
+  "part_id": "power-module",
+  "instrument_id": "",
+  "image": "MAN_60016_VINE_Operation_Manual_Rev_2.0__CUSTOMER_-pdfimg-030-037.jpg",
+  "kind": "photo",
+  "evidence": "curated"
+ },
+ {
+  "part_id": "power-module",
+  "instrument_id": "vine",
+  "image": "MAN_60016_VINE_Operation_Manual_Rev_2.0__CUSTOMER_-pdfimg-030-037.jpg",
+  "kind": "photo",
+  "evidence": "document_provenance"
+ },
+ {
+  "part_id": "power-supply",
+  "instrument_id": "",
+  "image": "Instruction_Sheet-_Arbor_Power_up_inspection_points-pdfimg-002-001.jpg",
+  "kind": "photo",
+  "evidence": "curated"
+ },
+ {
+  "part_id": "priming-station",
+  "instrument_id": "",
+  "image": "Bioanalyzer_2100_Manual-pdfimg-355-291.png",
+  "kind": "photo",
+  "evidence": "curated"
+ },
+ {
+  "part_id": "priming-station",
+  "instrument_id": "bioanalyzer",
+  "image": "Bioanalyzer_2100_Manual-pdfimg-355-291.png",
+  "kind": "photo",
+  "evidence": "document_provenance"
+ },
+ {
+  "part_id": "processing-assembly",
+  "instrument_id": "",
+  "image": "MAN_60016_VINE_Operation_Manual_Rev_2.0__CUSTOMER_-pdfimg-024-027.png",
+  "kind": "drawing",
+  "evidence": "curated"
+ },
+ {
+  "part_id": "processing-assembly",
+  "instrument_id": "aspen",
+  "image": "MAN_60043_ASPEN_2nd_Gen_Operation_Manual_Rev_1.0__CUSTOMER_-pdfimg-010-017.jpg",
+  "kind": "photo",
+  "evidence": "document_provenance"
+ },
+ {
+  "part_id": "processing-assembly",
+  "instrument_id": "spruce",
+  "image": "MAN_60020_SPRUCE_CE_Operation_Manual_Rev_9.0__CUSTOMER_-pdfimg-010-009.jpg",
+  "kind": "photo",
+  "evidence": "document_provenance"
+ },
+ {
+  "part_id": "processing-assembly",
+  "instrument_id": "vine",
+  "image": "MAN_60016_VINE_Operation_Manual_Rev_2.0__CUSTOMER_-pdfimg-024-027.png",
+  "kind": "drawing",
+  "evidence": "document_provenance"
+ },
+ {
+  "part_id": "processing-assembly-insertion-area",
+  "instrument_id": "",
+  "image": "Attachment_60068_REV11_-_Arbor_Ginkgo_Flow_Electroporation_System_Operating_Manual-pdfimg-018-082.jpg",
+  "kind": "photo",
+  "evidence": "curated"
+ },
+ {
+  "part_id": "processing-assembly-insertion-area",
+  "instrument_id": "ginkgo",
+  "image": "Attachment_60068_REV11_-_Arbor_Ginkgo_Flow_Electroporation_System_Operating_Manual-pdfimg-018-082.jpg",
+  "kind": "photo",
+  "evidence": "document_provenance"
+ },
+ {
+  "part_id": "pump-arm",
+  "instrument_id": "",
+  "image": "MAN_60038_GT_2nd_Gen_Flow_Transfection_System_Operation_Manual_Rev_1.0_-_CUSTOMER-pdfimg-048-382.jpg",
+  "kind": "photo",
+  "evidence": "curated"
+ },
+ {
+  "part_id": "pump-assembly",
+  "instrument_id": "",
+  "image": "Arbor_Pump_Assembly_Replacement_Rev_1-pdfimg-001-004.jpg",
+  "kind": "photo",
+  "evidence": "curated"
+ },
+ {
+  "part_id": "pump-assembly",
+  "instrument_id": "spruce",
+  "image": "MAN_60020_SPRUCE_CE_Operation_Manual_Rev_9.0__CUSTOMER_-pdfimg-047-067.jpg",
+  "kind": "photo",
+  "evidence": "document_provenance"
+ },
+ {
+  "part_id": "pump-assembly",
+  "instrument_id": "vine",
+  "image": "MAN_60016_VINE_Operation_Manual_Rev_2.0__CUSTOMER_-pdfimg-032-039.jpg",
+  "kind": "photo",
+  "evidence": "document_provenance"
+ },
+ {
+  "part_id": "pump-head",
+  "instrument_id": "",
+  "image": "Attachment_60100_REV4_-_Arbor_Vine_Flow_Electroporation_System_Operating_Manual-pdfimg-085-564.jpg",
+  "kind": "photo",
+  "evidence": "curated"
+ },
+ {
+  "part_id": "pump-head",
+  "instrument_id": "vine",
+  "image": "Attachment_60100_REV4_-_Arbor_Vine_Flow_Electroporation_System_Operating_Manual-pdfimg-085-564.jpg",
+  "kind": "photo",
+  "evidence": "document_provenance"
+ },
+ {
+  "part_id": "pump-key",
+  "instrument_id": "",
+  "image": "MAN_60035_SPRUCE_2nd_Gen_Operation_Manual_Rev_4.0__CUSTOMER_-pdfimg-049-555.jpg",
+  "kind": "photo",
+  "evidence": "curated"
+ },
+ {
+  "part_id": "pump-key",
+  "instrument_id": "spruce",
+  "image": "MAN_60035_SPRUCE_2nd_Gen_Operation_Manual_Rev_4.0__CUSTOMER_-pdfimg-049-555.jpg",
+  "kind": "photo",
+  "evidence": "document_provenance"
+ },
+ {
+  "part_id": "pump-key-cables",
+  "instrument_id": "",
+  "image": "Arbor_Pump_Assembly_Replacement_Rev_1-pdfimg-003-057.jpg",
+  "kind": "photo",
+  "evidence": "curated"
+ },
+ {
+  "part_id": "pump-key-microswitch",
+  "instrument_id": "",
+  "image": "Arbor_Pump_Assembly_Replacement_Rev_1-pdfimg-006-103.jpg",
+  "kind": "photo",
+  "evidence": "curated"
+ },
+ {
+  "part_id": "relay",
+  "instrument_id": "",
+  "image": "Arbor_Power_up_inspection_points_Rev._20250423-pdfimg-007-011.jpg",
+  "kind": "drawing",
+  "evidence": "curated"
+ },
+ {
+  "part_id": "rgb-led-module-board",
+  "instrument_id": "",
+  "image": "Instruction_Sheet-_Arbor_Power_up_inspection_points_Rev._20250423-pdfimg-009-037.jpg",
+  "kind": "drawing",
+  "evidence": "curated"
+ },
+ {
+  "part_id": "sbc-board",
+  "instrument_id": "",
+  "image": "Instruction_Sheet-_Arbor_Power_up_inspection_points_Rev._20250423-pdfimg-009-035.png",
+  "kind": "drawing",
+  "evidence": "curated"
+ },
+ {
+  "part_id": "sbc-fan-cover",
+  "instrument_id": "",
+  "image": "Arbor_Barcode_Reader_Troubleshooting_Replacement_Rev_1-pdfimg-002-015.jpg",
+  "kind": "photo",
+  "evidence": "curated"
+ },
+ {
+  "part_id": "screw-terminal",
+  "instrument_id": "",
+  "image": "Instruction_Sheet-_Arbor_Power_up_inspection_points-pdfimg-004-009.jpg",
+  "kind": "photo",
+  "evidence": "curated"
+ },
+ {
+  "part_id": "selector-lever",
+  "instrument_id": "",
+  "image": "Arbor_PA_Door_Repair_Rev_A-pdfimg-008-127.jpg",
+  "kind": "photo",
+  "evidence": "curated"
+ },
+ {
+  "part_id": "selector-shaft",
+  "instrument_id": "",
+  "image": "Arbor_PA_Door_Repair_Rev_A-pdfimg-011-162.jpg",
+  "kind": "photo",
+  "evidence": "curated"
+ },
+ {
+  "part_id": "static-processing-assembly",
+  "instrument_id": "",
+  "image": "MAN_60038_GT_2nd_Gen_Flow_Transfection_System_Operation_Manual_Rev_1.0_-_CUSTOMER-pdfimg-010-087.jpg",
+  "kind": "photo",
+  "evidence": "curated"
+ },
+ {
+  "part_id": "system-board-2",
+  "instrument_id": "",
+  "image": "Arbor_System_Board_2_Replacement_Rev_A-pdfimg-001-021.jpg",
+  "kind": "photo",
+  "evidence": "curated"
+ },
+ {
+  "part_id": "test-module",
+  "instrument_id": "",
+  "image": "Guidance_for_Flow_PA_Stopping_Mid-Process-pdfimg-001-007.jpg",
+  "kind": "photo",
+  "evidence": "curated"
+ },
+ {
+  "part_id": "test-module",
+  "instrument_id": "vine",
+  "image": "Attachment_60100_REV4_-_Arbor_Vine_Flow_Electroporation_System_Operating_Manual-pdfimg-020-080.jpg",
+  "kind": "photo",
+  "evidence": "document_provenance"
+ },
+ {
+  "part_id": "tm-1-test-module",
+  "instrument_id": "",
+  "image": "Attachment_60100_REV4_-_Arbor_Vine_Flow_Electroporation_System_Operating_Manual-pdfimg-012-041.jpg",
+  "kind": "photo",
+  "evidence": "curated"
+ },
+ {
+  "part_id": "tm-1-test-module",
+  "instrument_id": "vine",
+  "image": "Attachment_60100_REV4_-_Arbor_Vine_Flow_Electroporation_System_Operating_Manual-pdfimg-012-041.jpg",
+  "kind": "photo",
+  "evidence": "document_provenance"
+ },
+ {
+  "part_id": "tm-2",
+  "instrument_id": "",
+  "image": "Attachment_60069_REV11_-_Arbor_Spruce_Flow_Electroporation_System_Operating_Manual-pdfimg-083-605.jpg",
+  "kind": "photo",
+  "evidence": "curated"
+ },
+ {
+  "part_id": "tm-2",
+  "instrument_id": "spruce",
+  "image": "Attachment_60069_REV11_-_Arbor_Spruce_Flow_Electroporation_System_Operating_Manual-pdfimg-083-605.jpg",
+  "kind": "photo",
+  "evidence": "document_provenance"
+ },
+ {
+  "part_id": "tm-2-module",
+  "instrument_id": "",
+  "image": "MAN_60038_GT_2nd_Gen_Flow_Transfection_System_Operation_Manual_Rev_1.0_-_CUSTOMER-pdfimg-060-444.jpg",
+  "kind": "photo",
+  "evidence": "curated"
+ },
+ {
+  "part_id": "tm-2-module",
+  "instrument_id": "spruce",
+  "image": "MAN_60035_SPRUCE_2nd_Gen_Operation_Manual_Rev_4.0__CUSTOMER_-pdfimg-061-567.jpg",
+  "kind": "photo",
+  "evidence": "document_provenance"
+ },
+ {
+  "part_id": "tm-2-test-module",
+  "instrument_id": "",
+  "image": "MAN_60028_TM-2_Operation_Manual_Rev_2.0__CUSTOMER_-pdfimg-006-004.jpg",
+  "kind": "photo",
+  "evidence": "curated"
+ },
+ {
+  "part_id": "tm-2-test-module",
+  "instrument_id": "spruce",
+  "image": "MAN_60035_SPRUCE_2nd_Gen_Operation_Manual_Rev_4.0__CUSTOMER_-pdfimg-062-568.jpg",
+  "kind": "photo",
+  "evidence": "document_provenance"
+ },
+ {
+  "part_id": "tm-2-test-training-module",
+  "instrument_id": "",
+  "image": "Attachment_60069_REV11_-_Arbor_Spruce_Flow_Electroporation_System_Operating_Manual-pdfimg-010-040.jpg",
+  "kind": "photo",
+  "evidence": "curated"
+ },
+ {
+  "part_id": "tm-2-test-training-module",
+  "instrument_id": "spruce",
+  "image": "Attachment_60069_REV11_-_Arbor_Spruce_Flow_Electroporation_System_Operating_Manual-pdfimg-010-040.jpg",
+  "kind": "photo",
+  "evidence": "document_provenance"
+ },
+ {
+  "part_id": "ups",
+  "instrument_id": "",
+  "image": "MAN_60016_VINE_Operation_Manual_Rev_2.0__CUSTOMER_-pdfimg-046-053.jpg",
+  "kind": "photo",
+  "evidence": "curated"
+ },
+ {
+  "part_id": "ups",
+  "instrument_id": "spruce",
+  "image": "MAN_60020_SPRUCE_CE_Operation_Manual_Rev_9.0__CUSTOMER_-pdfimg-062-081.jpg",
+  "kind": "photo",
+  "evidence": "document_provenance"
+ },
+ {
+  "part_id": "ups",
+  "instrument_id": "vine",
+  "image": "MAN_60016_VINE_Operation_Manual_Rev_2.0__CUSTOMER_-pdfimg-046-053.jpg",
+  "kind": "photo",
+  "evidence": "document_provenance"
+ },
+ {
+  "part_id": "vaccine-port",
+  "instrument_id": "",
+  "image": "BIO_50083_Sangamo_-_Large_Volume_mRNA_Flow_Transfection_Rev_1_0__MASTER__image1.png",
+  "kind": "photo",
+  "evidence": "curated"
+ },
+ {
+  "part_id": "vined-processing-chamber",
+  "instrument_id": "",
+  "image": "MAN_60016_VINE_Operation_Manual_Rev_2.0__CUSTOMER_-pdfimg-030-036.jpg",
+  "kind": "photo",
+  "evidence": "curated"
+ },
+ {
+  "part_id": "vined-processing-chamber",
+  "instrument_id": "vine",
+  "image": "MAN_60016_VINE_Operation_Manual_Rev_2.0__CUSTOMER_-pdfimg-030-036.jpg",
+  "kind": "photo",
+  "evidence": "document_provenance"
+ },
+ {
+  "part_id": "wire-assembly",
+  "instrument_id": "",
+  "image": "Instruction_Sheet-_Arbor_Power_up_inspection_points-pdfimg-002-002.jpg",
+  "kind": "photo",
+  "evidence": "curated"
+ }
+]

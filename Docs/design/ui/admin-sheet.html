@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Patronus · Admin surface (L6.3)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: oklch(0.150 0.010 260); --surface: oklch(0.185 0.013 260);
+    --surface-raised: oklch(0.225 0.015 260); --border: oklch(0.320 0.017 260);
+    --text: oklch(0.950 0.006 260); --text-strong: oklch(0.980 0.006 250); --text-muted: oklch(0.700 0.014 260);
+    /* Admin operator accent = cyan-steel (Layer 2) */
+    --accent: oklch(0.700 0.085 200); --accent-text: oklch(0.800 0.075 200); --accent-fg: oklch(0.160 0.020 220);
+    --ok: oklch(0.740 0.130 150); --warn: oklch(0.800 0.130 80); --danger: oklch(0.680 0.170 25); --info: oklch(0.800 0.110 216);
+    --font-sans: "IBM Plex Sans", -apple-system, "Segoe UI", Roboto, sans-serif;
+    --font-mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+    --ease-out: cubic-bezier(0.16, 1, 0.3, 1); --dur-quick: 140ms;
+    --radius-sm: 8px; --radius-md: 10px; --radius-lg: 12px; --radius-xl: 16px; --radius-pill: 999px;
+    --glass-blur: 26px; --frame-tint: color-mix(in oklch, var(--bg) 62%, transparent);
+    --glass-edge: color-mix(in oklch, white 14%, transparent);
+    /* dense density (Layer 5) */
+    --pad-cell: 6px 10px;
+  }
+  * { box-sizing: border-box; }
+  html, body { min-height: 100%; }
+  body { margin: 0; color: var(--text); font-family: var(--font-sans); font-size: 14px; line-height: 1.5;
+    -webkit-font-smoothing: antialiased; background: var(--bg); }
+  :focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; border-radius: 4px; }
+
+  .canvas { position: fixed; inset: 0; z-index: 0; overflow: hidden;
+    background: radial-gradient(1100px 760px at 15% -5%, oklch(0.27 0.05 216), transparent 60%),
+                radial-gradient(1000px 700px at 100% 40%, oklch(0.26 0.05 205), transparent 60%), var(--bg); }
+  .canvas .blob { position: absolute; border-radius: 50%; filter: blur(80px); }
+  .b1 { width: 480px; height: 480px; left: -60px; top: -80px; background: oklch(0.58 0.10 205); opacity: 0.42; }
+  .b2 { width: 540px; height: 540px; right: -140px; top: 10%; background: oklch(0.62 0.10 216); opacity: 0.34; }
+  .frame { position: relative; z-index: 1; min-height: 100vh; background: var(--frame-tint);
+    -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(1.5) brightness(1.05);
+    backdrop-filter: blur(var(--glass-blur)) saturate(1.5) brightness(1.05); }
+
+  /* operator chrome: persistent cyan-steel marker on the top edge */
+  .top { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding: 12px 22px;
+    border-top: 2px solid var(--accent); }
+  .top .brand { font-weight: 600; color: var(--text-strong); letter-spacing: -0.01em; }
+  .top .brand .dot { color: var(--accent-text); }
+  .op { font-size: 10.5px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent-fg);
+    background: var(--accent-text); padding: 2px 8px; border-radius: var(--radius-pill); }
+  .top .spacer { flex: 1; }
+  .env { font-family: var(--font-mono); font-size: 12px; color: var(--text-muted); }
+
+  .content { max-width: 1000px; margin: 0 auto; padding: 8px 22px 64px; }
+  section { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-xl);
+    padding: 18px 20px; margin-bottom: 16px; }
+  .sh { display: flex; align-items: baseline; gap: 10px; margin: 0 0 14px; padding-bottom: 9px; border-bottom: 1px solid var(--border); }
+  .sh h2 { font-size: 17px; font-weight: 600; color: var(--text-strong); margin: 0; letter-spacing: -0.01em; }
+  .sh .n { font-family: var(--font-mono); font-size: 11px; color: var(--text-muted); }
+  .sh .right { margin-left: auto; display: flex; gap: 8px; }
+
+  /* buttons (cyan-steel) */
+  .btn { font: inherit; font-weight: 600; font-size: 13px; border-radius: var(--radius-sm); padding: 8px 15px;
+    border: 1px solid transparent; cursor: pointer; transition: filter var(--dur-quick) var(--ease-out), background var(--dur-quick) var(--ease-out); }
+  .btn:hover { filter: brightness(1.08); } .btn:active { filter: brightness(0.96); }
+  .btn-primary { background: var(--accent); color: var(--accent-fg); }
+  .btn-ghost { background: transparent; color: var(--text); border-color: var(--border); }
+  .btn-ghost:hover { background: color-mix(in oklch, var(--surface-raised) 80%, transparent); filter: none; }
+  .btn[disabled] { opacity: 0.45; cursor: not-allowed; filter: none; }
+
+  .seg { display: inline-flex; border: 1px solid var(--border); border-radius: var(--radius-sm); overflow: hidden; }
+  .seg button { font: inherit; font-size: 12px; background: transparent; color: var(--text-muted); border: 0;
+    padding: 6px 12px; cursor: pointer; transition: background var(--dur-quick) var(--ease-out), color var(--dur-quick) var(--ease-out); }
+  .seg button[aria-pressed="true"] { background: color-mix(in oklch, var(--accent) 30%, transparent); color: var(--text-strong); }
+  .seg button:not(:last-child) { border-right: 1px solid var(--border); }
+
+  .chip { font-size: 11px; font-weight: 600; padding: 2px 9px; border-radius: var(--radius-pill); }
+  .chip-ok { background: color-mix(in oklch, var(--ok) 16%, transparent); color: var(--ok); box-shadow: inset 0 0 0 1px color-mix(in oklch, var(--ok) 38%, transparent); }
+  .chip-warn { background: color-mix(in oklch, var(--warn) 18%, transparent); color: var(--warn); box-shadow: inset 0 0 0 1px color-mix(in oklch, var(--warn) 40%, transparent); }
+  .chip-off { background: color-mix(in oklch, var(--text-muted) 14%, transparent); color: var(--text-muted); box-shadow: inset 0 0 0 1px color-mix(in oklch, var(--text-muted) 30%, transparent); }
+
+  /* dense data table */
+  table { width: 100%; border-collapse: collapse; }
+  thead th { text-align: left; font-size: 11px; letter-spacing: 0.05em; text-transform: uppercase; color: var(--text-muted);
+    font-weight: 600; padding: var(--pad-cell); border-bottom: 1px solid var(--border); }
+  thead th.num, td.num { text-align: right; }
+  tbody td { padding: var(--pad-cell); border-bottom: 1px solid color-mix(in oklch, var(--border) 55%, transparent); font-size: 13px; }
+  tbody tr:last-child td { border-bottom: 0; }
+  tbody tr { transition: background var(--dur-quick) var(--ease-out); }
+  tbody tr:hover { background: color-mix(in oklch, var(--surface-raised) 60%, transparent); }
+  td.src { font-weight: 500; color: var(--text-strong); }
+  td.num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; color: var(--text); }
+  td.when { font-family: var(--font-mono); font-size: 12px; color: var(--text-muted); }
+  td.act { text-align: right; }
+  .mini { font: inherit; font-size: 12px; font-weight: 600; background: transparent; border: 1px solid var(--border);
+    color: var(--accent-text); border-radius: var(--radius-sm); padding: 4px 10px; cursor: pointer;
+    transition: background var(--dur-quick) var(--ease-out); }
+  .mini:hover { background: color-mix(in oklch, var(--accent) 18%, transparent); }
+
+  .controls { display: flex; flex-wrap: wrap; gap: 12px 18px; align-items: center; }
+  .ctl-group { display: flex; flex-direction: column; gap: 6px; }
+  .ctl-group .lbl { font-size: 11px; letter-spacing: 0.05em; text-transform: uppercase; color: var(--text-muted); font-weight: 600; }
+  .divider-v { width: 1px; align-self: stretch; background: var(--border); }
+
+  @media (prefers-reduced-transparency: reduce) { .frame { background: var(--bg) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; } .canvas { display: none; } }
+  @media (prefers-reduced-motion: reduce) { * { transition-duration: 1ms !important; } }
+  @media (pointer: coarse) { .btn, .seg button, .mini { min-height: 44px; } }
+  @media (max-width: 720px) { .scrollx { overflow-x: auto; } table { min-width: 620px; } }
+</style>
+</head>
+<body>
+  <div class="canvas" aria-hidden="true"><div class="blob b1"></div><div class="blob b2"></div></div>
+  <div class="frame">
+    <header class="top">
+      <span class="brand">Patronus<span class="dot">.</span></span>
+      <span class="op">Operator</span>
+      <div class="spacer"></div>
+      <span class="env">local · single-tenant</span>
+    </header>
+
+    <div class="content">
+      <section>
+        <div class="sh"><h2>Ingest sources</h2><span class="n">dense · operator</span>
+          <div class="right"><button class="btn btn-ghost">Add source</button><button class="btn btn-primary">Run all</button></div>
+        </div>
+        <div class="scrollx">
+        <table>
+          <thead><tr><th scope="col">Source</th><th scope="col">Status</th><th scope="col" class="num">Records</th><th scope="col">Last run</th><th scope="col" class="act">Action</th></tr></thead>
+          <tbody>
+            <tr><td class="src">Salesforce</td><td><span class="chip chip-ok">synced</span></td><td class="num">1,284</td><td class="when">2026-07-24 09:12</td><td class="act"><button class="mini">Run</button></td></tr>
+            <tr><td class="src">Case documents</td><td><span class="chip chip-warn">partial</span></td><td class="num">318</td><td class="when">2026-07-24 08:40</td><td class="act"><button class="mini">Run</button></td></tr>
+            <tr><td class="src">Instrument manuals</td><td><span class="chip chip-ok">synced</span></td><td class="num">57</td><td class="when">2026-07-21 17:03</td><td class="act"><button class="mini">Run</button></td></tr>
+            <tr><td class="src">Email</td><td><span class="chip chip-off">off</span></td><td class="num">0</td><td class="when">—</td><td class="act"><button class="mini">Run</button></td></tr>
+          </tbody>
+        </table>
+        </div>
+      </section>
+
+      <section>
+        <div class="sh"><h2>Index &amp; ingest controls</h2><span class="n">.controls</span></div>
+        <div class="controls">
+          <div class="ctl-group"><span class="lbl">Embedding model</span>
+            <span class="seg" role="group" aria-label="Embedding model"><button aria-pressed="true">bge-m3</button><button aria-pressed="false">nomic</button></span></div>
+          <div class="divider-v"></div>
+          <div class="ctl-group"><span class="lbl">Auto-sync</span>
+            <span class="seg" role="group" aria-label="Auto-sync"><button aria-pressed="true">On</button><button aria-pressed="false">Off</button></span></div>
+          <div class="divider-v"></div>
+          <div class="ctl-group"><span class="lbl">Actions</span>
+            <div style="display:flex;gap:8px"><button class="btn btn-ghost">Rebuild index</button><button class="btn btn-primary">Ingest now</button></div></div>
+        </div>
+      </section>
+
+      <section>
+        <div class="sh"><h2>Guardrail policy</h2><span class="n">read-only summary</span></div>
+        <div class="controls">
+          <div class="ctl-group"><span class="lbl">Retrieval confidence floor</span><span class="env" style="font-size:14px;color:var(--text)">max distance 0.45</span></div>
+          <div class="divider-v"></div>
+          <div class="ctl-group"><span class="lbl">Output scrub</span><span class="chip chip-ok">on</span></div>
+          <div class="divider-v"></div>
+          <div class="ctl-group"><span class="lbl">PII in corpus</span><span class="chip chip-ok">customer contacts abbreviated</span></div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+<script>
+  document.querySelectorAll(".seg").forEach(seg=>seg.addEventListener("click",e=>{
+    const b=e.target.closest("button"); if(!b) return;
+    seg.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed", String(x===b)));
+  }));
+</script>
+</body>
+</html>

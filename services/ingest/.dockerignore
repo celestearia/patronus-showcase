@@ -1,0 +1,38 @@
+# Keep customer PII, secrets, and local bloat OUT of the Docker build context.
+# The Dockerfile copies only src/; this is defense-in-depth (threat-model T5, PII at rest): even if
+# the Dockerfile ever changes to `COPY . .`, none of the below can enter an image, the daemon
+# transfer, or the build cache.
+
+# --- Customer PII / corpus / scraped data (NEVER ships) ---
+data/
+**/*.lance/
+**/*.lance
+**/artifacts/
+*.sqlite3
+*.sqlite3-*
+
+# --- Secrets / tokens ---
+.env
+*.env
+**/*.key
+**/*.pem
+
+# --- Local environments / caches / build bloat ---
+.venv/
+venv/
+**/__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+
+# --- VCS / tooling / docs (not needed in the image) ---
+.git/
+.gitignore
+.dockerignore
+Dockerfile
+docker-compose.yml
+tests/
+README.md

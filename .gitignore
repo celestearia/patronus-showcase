@@ -1,0 +1,141 @@
+# --- Python ---
+__pycache__/
+*.py[cod]
+.venv/
+.verify-venv/
+venv/
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# --- Node / frontend ---
+node_modules/
+dist/
+.vite/
+*.tsbuildinfo
+
+# --- Go ---
+/bin/
+*.test
+
+# --- Data & generated artifacts (never commit corpus, DBs, or probe reports) ---
+/data/
+services/ingest/data/
+/Mika/
+Mika/
+/prototype/
+prototype/
+/prototypes/
+prototypes/
+/Protypes/
+Protypes/
+# Spike 10's committed re-scorer is spike documentation (Go source + tests), not a customer-data
+# prototype — re-include it despite the broad `prototype/` rule above.
+!Docs/spikes/spike_10_molecular_context/prototype/
+!Docs/spikes/spike_10_molecular_context/prototype/**
+# ...but not the compiled binary (`go build` output, same name as the dir).
+Docs/spikes/spike_10_molecular_context/prototype/prototype
+*.db
+
+*.db-journal
+*.lance/
+# Any artifacts/ dir may contain customer PII (e.g. Salesforce probe reports) — ignore
+# its contents anywhere in the tree, keep the folder via .gitkeep.
+**/artifacts/*
+!**/artifacts/.gitkeep
+# ...but that rule matches a DIRECTORY, and a corpus backup is customer data wherever it sits. Two
+# tarballs named `artifacts-sidecars.<stamp>.tar.gz` — 294 cleaned document sidecars each — sat NEXT TO
+# an artifacts/ dir rather than inside one, slipped straight past the rule above, and were committed and
+# pushed before being scrubbed out of history. Match the filename shape too.
+**/artifacts-*
+# No archive in this repository is source. Every one so far has been a dump of the corpus, a database, or
+# a model cache, and a compressed blob hides its contents from review — so none are tracked by default.
+# Corpus backups belong in Mika/backups/ — beside the source documents they back up, inside a directory
+# ignored WHOLE (line 26) rather than by a pattern that has to guess at filenames.
+*.tar
+*.tar.gz
+*.tgz
+*.zip
+
+# --- OS / editor / tooling caches ---
+.DS_Store
+*.swp
+.idea/
+.vscode/
+# impeccable design-hook state: ignore everywhere (caches, nested dirs, local overrides),
+# but share only the ROOT project's config.json (the committed enabled/ignore state)
+.impeccable/
+!/.impeccable/
+/.impeccable/*
+!/.impeccable/config.json
+
+# Python dev venv + editable-install artifacts (Makefile `setup`)
+.venv/
+*.egg-info/
+
+# Go gateway runtime DB + build output
+*.sqlite3
+/patronus
+/bin/
+# mika_cleaner build outputs (compiled binaries — build to a path, don't commit)
+/mika_cleaner
+/mika_document_cleaner
+# Go build outputs left in-tree (default `go build` output = dir name; build to a path instead)
+services/mika_cleaner/mika_cleaner
+services/mika_document_cleaner/mika_cleaner
+Docs/spikes/spike_14_go_ingestion_feasibility/go/goingest
+# mypy cache (also removed by `make clean`)
+.mypy_cache/
+
+# Local, per-operator figure-spec values (part numbers/ratings quoted from the local manuals). Corpus content
+# stays local — the committed alias in figureRegions.ts references it; figureSpecs.local.example.ts is the shape.
+apps/web/src/figureSpecs.local.ts
+# ...and the regions curated on the local corpus's figures, keyed by filenames that name its products.
+apps/web/src/figureRegions.local.ts
+
+# spike_23 nemotron QLoRA — local training artifacts (PII / large; never commit)
+ft_data/
+adapters/
+
+# eval gate answer goldens hold corpus facts (PII) — keep local
+golden_answers*.jsonl
+
+# Compiled spike-harness binaries. A spike's Go harness is built on demand (`go run ./...` or
+# `go build -o /tmp/...`); the executable is platform-locked and was once 87% of the git pack.
+Docs/spikes/**/harness/harness
+Docs/spikes/**/go/go
+
+# Compiled cmd/ binaries. `go build ./cmd/x` drops the binary in the REPO ROOT, where `git add -A` will
+# happily stage ~20 MB of it — nearly done while adding the obsctl console. Built binaries belong in a
+# scratch dir or behind `go run`, never in a commit.
+/ingest
+/obsctl
+/obsd
+/rag
+/reembed
+/server
+/tables
+/upsert_doc
+
+# Guide screenshots mirrored from UserGuide/screenshots by apps/web/scripts/build-userguide.mjs so the
+# in-app guide can serve them. Generated — the committed copies live in UserGuide/screenshots/.
+apps/web/public/userguide/
+
+# --- Deployment overlay: one organisation's vocabulary, taxonomy and frozen prompts -------------------------
+# The tracked data is a NEUTRAL placeholder deployment (Acme / Arbor). A real deployment's words live beside it
+# as *.local.json and its byte-exact prompt goldens as *golden.local/, and are compiled in only on request
+# (`-tags deployment_local`, PATRONUS_DEPLOYMENT=local — the Makefile sets both when the overlay exists). They
+# name a real organisation and its products, so they are never committed. See
+# Docs/plans/design/deployment-vocabulary-decoupling.md §8.
+*.local.json
+*golden.local/
+# Generated from whichever vocabulary is active, so a tracked copy would flip between deployments on every
+# build — and carry the local one into a commit. Built by `make vocabulary` / `make guide` / `npm run …`.
+apps/web/src/deploymentVocabulary.ts
+UserGuide/index.html
+# The guide's real screenshots show a deployment's products and its corpus figures; the tracked
+# UserGuide/screenshots/ holds neutral placeholders of the same names, which the build uses when no local shot exists.
+UserGuide/screenshots.local/
+# Vendor documents used as spike fixtures (e.g. spike 25's product primer) are corpus content: local only.
+*.local.md

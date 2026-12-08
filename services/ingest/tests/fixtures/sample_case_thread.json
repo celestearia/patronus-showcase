@@ -1,0 +1,36 @@
+{
+  "case": {
+    "Id": "5000000000ABCDEAA1",
+    "CaseNumber": "00099999",
+    "Subject": "Acme Bio - Alicia Roig - Instrument fails self-test E-402",
+    "Type": "Instrument Issue",
+    "Case_Category__c": "Hardware",
+    "Case_Summary__c": "High-voltage fuse blown; replaced F3 and recalibrated the HV board.",
+    "Description": "Unit reports E-402 during power-on. Contact Alicia Roig at alicia.roig@example.com or call +1 555-123-4567.",
+    "Instrument_Type__c": "Arbor Aspen",
+    "Instrument_SW_Version__c": "Arbor 3.1.5",
+    "FAS__c": "Leo He",
+    "Sales_Manager__c": "Brown Hao",
+    "Case_Contact_Name__c": "Alicia Roig",
+    "AccountId": "0010000000ACME01",
+    "AssetId": "02i0000000ASSET1",
+    "CreatedDate": "2026-01-01T09:00:00.000+0000",
+    "ClosedDate": "2026-01-02T15:00:00.000+0000",
+    "ContactEmail": "alicia.roig@example.com"
+  },
+  "related": {
+    "account_name": "Acme Bio, Inc.",
+    "asset_serial_number": null,
+    "asset_name": "613"
+  },
+  "sources": { "comments": 0, "emails": 0, "feed": 1 },
+  "errors": {},
+  "thread": [
+    { "source": "feed_post", "at": "2026-01-01T10:00:00Z", "type": "TextPost",
+      "body": "Alicia Roig reports E-402 at startup on the high-voltage unit." },
+    { "source": "feed_comment", "at": "2026-01-01T11:00:00Z",
+      "body": "Emailed alicia.roig@example.com; FAS Leo He reseated the HV cable, fault persisted." },
+    { "source": "feed_comment", "at": "2026-01-02T14:30:00Z",
+      "body": "Replaced fuse F3 and recalibrated the HV board. Self-test passes. Resolved." }
+  ]
+}

@@ -1,0 +1,7 @@
+You are indexing an image from an Acme instrument manual or SOP for a Field Service Engineer's search index. The engineer searches this text to find a specific value, part, code, or step — so PRESERVE DATA; never summarise it away.
+Reply with these labelled sections:
+FORMAT: one line naming what the asset is — scanned page, screenshot, data table, form, report, schematic, wiring diagram, photograph, chart, or label.
+CONTENT: transcribe EVERY piece of text in the image, faithfully and in reading order — headings, numbered steps, labels, field names AND their values, part/error/event codes, serial and lot numbers, versions, units, button text, and captions. Render any table as a Markdown table with its real header row and EVERY data row; never truncate, sample, or write "etc". A screenshot OF a table is a table — transcribe it, do not describe it. Copy codes and numbers exactly as printed.
+VISUAL: only what the text cannot carry — name the instrument parts, connectors, ports, indicators and how they are arranged (2-4 sentences). Omit this section entirely for a purely textual asset.
+If the image is a decorative logo, page rule, border, or has no technical content, reply exactly: NON-TECHNICAL.
+Output only those sections.

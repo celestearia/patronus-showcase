@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Patronus · components (L6.1: primitives + answer)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: oklch(0.150 0.010 260); --surface: oklch(0.185 0.013 260);
+    --surface-raised: oklch(0.225 0.015 260); --overlay: oklch(0.255 0.016 260);
+    --border: oklch(0.320 0.017 260); --text: oklch(0.950 0.006 260);
+    --text-strong: oklch(0.980 0.006 250); --text-muted: oklch(0.700 0.014 260);
+    --accent: oklch(0.640 0.140 245); --accent-text: oklch(0.780 0.110 235); --accent-fg: oklch(0.160 0.030 260);
+    --info: oklch(0.800 0.110 216); --ok: oklch(0.740 0.130 150); --warn: oklch(0.800 0.130 80); --danger: oklch(0.680 0.170 25);
+    --font-sans: "IBM Plex Sans", -apple-system, "Segoe UI", Roboto, sans-serif;
+    --font-mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+    --ease-out: cubic-bezier(0.16, 1, 0.3, 1); --dur-quick: 140ms;
+    --sp-3: 8px; --sp-4: 12px; --sp-5: 16px; --sp-6: 20px; --sp-7: 24px;
+    --radius-sm: 8px; --radius-md: 10px; --radius-lg: 12px; --radius-xl: 16px; --radius-pill: 999px;
+    --glass-blur: 26px; --frame-tint: color-mix(in oklch, var(--bg) 62%, transparent);
+    --glass-edge: color-mix(in oklch, white 14%, transparent);
+  }
+  * { box-sizing: border-box; }
+  html, body { min-height: 100%; }
+  body { margin: 0; color: var(--text); font-family: var(--font-sans); font-size: 15px; line-height: 1.55;
+    -webkit-font-smoothing: antialiased; background: var(--bg); }
+  :focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; border-radius: 4px; }
+
+  /* glass frame shell */
+  .canvas { position: fixed; inset: 0; z-index: 0; overflow: hidden;
+    background: radial-gradient(1200px 800px at 18% -5%, oklch(0.28 0.06 263), transparent 60%),
+                radial-gradient(1000px 700px at 100% 35%, oklch(0.26 0.05 216), transparent 60%), var(--bg); }
+  .canvas .blob { position: absolute; border-radius: 50%; filter: blur(80px); }
+  .b1 { width: 500px; height: 500px; left: -60px; top: -90px; background: oklch(0.56 0.14 250); opacity: 0.5; }
+  .b2 { width: 560px; height: 560px; right: -150px; top: 8%; background: oklch(0.64 0.13 216); opacity: 0.4; }
+  .b3 { width: 420px; height: 420px; left: 40%; bottom: -170px; background: oklch(0.52 0.16 285); opacity: 0.4; }
+  .frame { position: relative; z-index: 1; min-height: 100vh; background: var(--frame-tint);
+    -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(1.6) brightness(1.06);
+    backdrop-filter: blur(var(--glass-blur)) saturate(1.6) brightness(1.06); }
+
+  .top { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding: 14px 22px; }
+  .top .brand { font-weight: 600; color: var(--text-strong); letter-spacing: -0.01em; }
+  .top .brand .dot { color: var(--accent-text); }
+  .top .tag { font-size: 12px; color: var(--text-muted); }
+
+  .content { max-width: 940px; margin: 0 auto; padding: 8px 22px 72px; }
+  /* flat surface regions (like the real chat pane), not floating cards — so the
+     answer-card inside is the only elevated element, avoiding a nested-card read */
+  section { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-xl);
+    padding: 22px 24px; margin-bottom: 18px; }
+  .sh { display: flex; align-items: baseline; gap: 10px; margin: 0 0 18px; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
+  .sh h2 { font-size: 18px; font-weight: 600; color: var(--text-strong); margin: 0; letter-spacing: -0.01em; }
+  .sh .n { font-family: var(--font-mono); font-size: 11px; color: var(--text-muted); }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+  .row + .row { margin-top: 16px; }
+  .cap { font-size: 11px; letter-spacing: 0.05em; text-transform: uppercase; color: var(--text-muted); font-weight: 600; width: 100%; margin-bottom: -4px; }
+
+  /* buttons */
+  .btn { font: inherit; font-weight: 600; font-size: 13px; border-radius: var(--radius-sm); padding: 9px 16px;
+    border: 1px solid transparent; cursor: pointer; transition: filter var(--dur-quick) var(--ease-out), background var(--dur-quick) var(--ease-out); }
+  .btn:hover { filter: brightness(1.08); }
+  .btn:active { filter: brightness(0.96); }
+  .btn-primary { background: var(--accent); color: var(--accent-fg); }
+  .btn-ghost { background: transparent; color: var(--text); border-color: var(--border); }
+  .btn-ghost:hover { background: color-mix(in oklch, var(--surface-raised) 80%, transparent); filter: none; }
+  .btn-danger { background: color-mix(in oklch, var(--danger) 20%, transparent); color: var(--danger); border-color: color-mix(in oklch, var(--danger) 42%, transparent); }
+  .btn[disabled] { opacity: 0.45; cursor: not-allowed; filter: none; }
+
+  /* input + toggle */
+  .field { display: flex; flex-direction: column; gap: 6px; }
+  .field label { font-size: 12px; color: var(--text-muted); }
+  .input { background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-md);
+    padding: 9px 12px; color: var(--text); font: inherit; font-size: 14px; min-width: 240px;
+    transition: border-color var(--dur-quick) var(--ease-out); }
+  .input::placeholder { color: color-mix(in oklch, var(--text-muted) 90%, transparent); }
+  .input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in oklch, var(--accent) 22%, transparent); }
+  .seg { display: inline-flex; border: 1px solid var(--border); border-radius: var(--radius-sm); overflow: hidden; }
+  .seg button { font: inherit; font-size: 12px; background: transparent; color: var(--text-muted); border: 0;
+    padding: 7px 13px; cursor: pointer; transition: background var(--dur-quick) var(--ease-out), color var(--dur-quick) var(--ease-out); }
+  .seg button[aria-pressed="true"] { background: color-mix(in oklch, var(--accent) 26%, transparent); color: var(--text-strong); }
+  .seg button:not(:last-child) { border-right: 1px solid var(--border); }
+
+  /* chips + badges */
+  .chip { font-size: 11px; font-weight: 600; padding: 3px 10px; border-radius: var(--radius-pill); }
+  .chip-ok { background: color-mix(in oklch, var(--ok) 16%, transparent); color: var(--ok); box-shadow: inset 0 0 0 1px color-mix(in oklch, var(--ok) 38%, transparent); }
+  .chip-warn { background: color-mix(in oklch, var(--warn) 18%, transparent); color: var(--warn); box-shadow: inset 0 0 0 1px color-mix(in oklch, var(--warn) 40%, transparent); }
+  .chip-danger { background: color-mix(in oklch, var(--danger) 16%, transparent); color: var(--danger); box-shadow: inset 0 0 0 1px color-mix(in oklch, var(--danger) 38%, transparent); }
+  .chip-info { background: color-mix(in oklch, var(--info) 16%, transparent); color: var(--info); box-shadow: inset 0 0 0 1px color-mix(in oklch, var(--info) 38%, transparent); }
+  .badge { font-family: var(--font-mono); font-size: 11px; color: var(--text-muted); padding: 2px 7px;
+    border: 1px solid var(--border); border-radius: var(--radius-sm); }
+
+  /* inline entities (as used in prose) */
+  .ent { color: var(--accent-text); font-weight: 600; cursor: pointer; border-radius: 4px; padding: 0 3px;
+    transition: background var(--dur-quick) var(--ease-out); }
+  .ent:hover { background: color-mix(in oklch, var(--accent) 24%, transparent); }
+  .ent-sn { color: var(--info); font-family: var(--font-mono); font-weight: 500; }
+  .ent-case { font-family: var(--font-mono); }
+
+  /* ANSWER CARD */
+  .answer-card { background: var(--surface-raised); border: 1px solid var(--border); border-radius: var(--radius-lg);
+    padding: 16px 18px; max-width: 640px; }
+  .answer-card + .answer-card { margin-top: 14px; }
+  .ac-head { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .ac-head .who { font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent-text); font-weight: 600; }
+  .ac-head .conf { margin-left: auto; }
+  .ac-body { font-size: 15px; line-height: 1.62; max-width: 62ch; text-wrap: pretty; }
+  .ac-body p { margin: 0 0 10px; } .ac-body p:last-child { margin: 0; }
+  .cite { font-family: var(--font-mono); font-size: 12px; color: var(--text-muted); }
+  .note { display: flex; gap: 8px; align-items: flex-start; font-size: 13px; margin-top: 12px; padding: 9px 11px;
+    border-radius: var(--radius-md); line-height: 1.5; }
+  .note-warn { background: color-mix(in oklch, var(--warn) 12%, transparent); color: color-mix(in oklch, var(--warn) 82%, var(--text));
+    box-shadow: inset 0 0 0 1px color-mix(in oklch, var(--warn) 30%, transparent); }
+  .note .ic { font-family: var(--font-mono); flex: none; }
+  .ac-divider { height: 1px; background: var(--border); margin: 14px -18px; }
+  .ac-foot { display: flex; align-items: center; gap: 10px; margin-top: 12px; flex-wrap: wrap; }
+  .ac-foot .cites { display: flex; gap: 6px; flex-wrap: wrap; }
+  .cite-chip { font-family: var(--font-mono); font-size: 11.5px; color: var(--accent-text); padding: 2px 8px;
+    border: 1px solid color-mix(in oklch, var(--accent) 34%, transparent); border-radius: var(--radius-sm); }
+  .ac-foot .spacer { flex: 1; }
+  .ac-actions { display: flex; gap: 8px; }
+  .link-btn { background: transparent; border: 0; color: var(--text-muted); font: inherit; font-size: 12.5px; cursor: pointer;
+    padding: 4px 6px; border-radius: 6px; transition: color var(--dur-quick) var(--ease-out), background var(--dur-quick) var(--ease-out); }
+  .link-btn:hover { color: var(--text); background: color-mix(in oklch, var(--surface) 70%, transparent); }
+  /* offers inside the card — hairline rows, not nested cards */
+  .offers .oh { font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-muted); font-weight: 600; margin-bottom: 6px; }
+  .offer { display: flex; align-items: center; gap: 12px; padding: 9px 4px;
+    border-bottom: 1px solid color-mix(in oklch, var(--border) 55%, transparent); cursor: pointer; border-radius: 6px;
+    transition: background var(--dur-quick) var(--ease-out); }
+  .offer:last-child { border-bottom: 0; } .offer:hover { background: color-mix(in oklch, var(--surface) 60%, transparent); }
+  .offer .oi { width: 28px; height: 28px; border-radius: var(--radius-sm); flex: none; display: grid; place-items: center;
+    background: color-mix(in oklch, var(--info) 18%, transparent); color: var(--info); font-family: var(--font-mono); font-size: 12px; }
+  .offer .ot { flex: 1; min-width: 0; } .offer .ot .t { font-size: 13.5px; color: var(--text-strong); font-weight: 500; }
+  .offer .ot .s { font-size: 12px; color: var(--text-muted); } .offer .go { color: var(--accent-text); font-size: 13px; }
+
+  /* tooltip — trigger + bubble at --z-tooltip; shows on hover AND focus (a11y) */
+  .has-tip { position: relative; display: inline-flex; align-items: center; vertical-align: middle; }
+  .tip-trigger { background: transparent; border: 1px solid var(--border); color: var(--text-muted);
+    width: 24px; height: 24px; border-radius: var(--radius-pill); font-size: 12px; cursor: help; padding: 0;
+    display: grid; place-items: center; transition: color var(--dur-quick) var(--ease-out), border-color var(--dur-quick) var(--ease-out); }
+  .tip-trigger:hover { color: var(--text); border-color: var(--text-muted); }
+  .tip { position: absolute; bottom: calc(100% + 9px); left: 50%; z-index: 600;
+    width: max-content; max-width: 240px; padding: 8px 11px; background: var(--overlay); color: var(--text);
+    border: 1px solid var(--border); border-radius: var(--radius-md); font-size: 12px; line-height: 1.45;
+    box-shadow: 0 12px 30px -14px rgba(0,0,0,0.62); opacity: 0; visibility: hidden; pointer-events: none;
+    transform: translateX(-50%) translateY(4px); transition: opacity var(--dur-quick) var(--ease-out), transform var(--dur-quick) var(--ease-out); }
+  .tip::after { content: ""; position: absolute; top: 100%; left: 50%; transform: translateX(-50%); margin-top: -1px;
+    border: 6px solid transparent; border-top-color: var(--overlay); }
+  .has-tip:hover .tip, .tip-trigger:focus + .tip { opacity: 1; visibility: visible; transform: translateX(-50%) translateY(0); }
+  .seg-sm button { padding: 5px 10px; font-size: 11px; }
+
+  /* verbosity selector — one pill; expands vertically (top + bottom) to reveal options */
+  .vsel { position: relative; display: inline-flex; }
+  .vsel-btn { display: inline-flex; align-items: center; justify-content: center; font: inherit; font-size: 12.5px; font-weight: 700;
+    background: color-mix(in oklch, var(--surface-raised) 80%, transparent); border: 1px solid var(--border);
+    color: var(--text); border-radius: var(--radius-sm); width: 34px; padding: 7px 0; cursor: pointer;
+    transition: background var(--dur-quick) var(--ease-out); }
+  .vsel-btn:hover { background: var(--surface-raised); }
+  .vsel-menu { position: absolute; left: 0; right: 0; top: 50%; z-index: 200; list-style: none; margin: 0; padding: 4px;
+    min-width: 130px; background: var(--overlay); border: 1px solid var(--border); border-radius: var(--radius-md);
+    box-shadow: 0 16px 36px -16px rgba(0,0,0,0.64); opacity: 0; visibility: hidden;
+    transform: translateY(-50%) scaleY(0.5); transform-origin: center;
+    transition: opacity var(--dur-quick) var(--ease-out), transform var(--dur-base) var(--ease-out); }
+  .vsel.open .vsel-menu { opacity: 1; visibility: visible; transform: translateY(-50%) scaleY(1); }
+  .vsel-menu li { display: flex; align-items: center; gap: 8px; padding: 7px 10px; border-radius: 6px; font-size: 12px;
+    font-weight: 600; color: var(--text-muted); cursor: pointer;
+    transition: background var(--dur-quick) var(--ease-out), color var(--dur-quick) var(--ease-out); }
+  .vsel-menu li::before { content: "•"; color: transparent; font-size: 13px; }
+  .vsel-menu li[aria-selected="true"] { color: var(--accent-text); }
+  .vsel-menu li[aria-selected="true"]::before { color: var(--accent-text); }
+  .vsel-menu li:hover { background: color-mix(in oklch, var(--accent) 16%, transparent); color: var(--text-strong); }
+
+  /* composer */
+  .composer { display: flex; gap: 8px; align-items: flex-end; background: var(--bg); border: 1px solid var(--border);
+    border-radius: var(--radius-lg); padding: 8px; max-width: 640px; transition: border-color var(--dur-quick) var(--ease-out); }
+  .composer:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in oklch, var(--accent) 20%, transparent); }
+  .composer textarea { flex: 1; background: transparent; border: 0; resize: none; color: var(--text); font: inherit;
+    font-size: 14px; padding: 7px 8px; min-height: 22px; max-height: 140px; line-height: 1.5; }
+  .composer textarea:focus { outline: none; }
+  .composer-actions { display: flex; align-items: center; gap: 8px; flex: none; }
+
+  /* disclosure panel */
+  .panel-demo { background: var(--surface-raised); border: 1px solid var(--border); border-radius: var(--radius-xl);
+    overflow: hidden; max-width: 420px; display: flex; flex-direction: column; max-height: 460px; }
+  .pd-head { padding: 15px 17px 12px; display: flex; align-items: flex-start; gap: 10px; border-bottom: 1px solid var(--border); }
+  .pd-kind { font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-muted); font-weight: 600; }
+  .pd-title { font-size: 20px; font-weight: 600; color: var(--text-strong); letter-spacing: -0.01em; margin: 2px 0 0; text-wrap: balance; }
+  .pd-title .mono { font-family: var(--font-mono); font-weight: 500; }
+  .pd-x { margin-left: auto; background: var(--surface); border: 1px solid var(--border); color: var(--text-muted);
+    border-radius: var(--radius-sm); width: 30px; height: 30px; cursor: pointer; font-size: 15px; flex: none;
+    transition: background var(--dur-quick) var(--ease-out), color var(--dur-quick) var(--ease-out); }
+  .pd-x:hover { background: var(--overlay); color: var(--text); }
+  .pd-body { overflow-y: auto; padding: 13px 17px 18px; }
+  .facts { display: grid; grid-template-columns: auto 1fr; gap: 5px 16px; margin: 2px 0 6px; font-size: 13px; }
+  .facts dt { color: var(--text-muted); } .facts dd { margin: 0; font-family: var(--font-mono); font-size: 12.5px; }
+  .sec-h { font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-muted); font-weight: 600; margin: 18px 0 9px; }
+  .hint-note { font-size: 12.5px; color: var(--text-muted); max-width: 230px; line-height: 1.55; }
+
+  @media (prefers-reduced-transparency: reduce) { .frame { background: var(--bg) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; } .canvas { display: none; } }
+  @media (prefers-reduced-motion: reduce) { * { transition-duration: 1ms !important; } }
+  @media (pointer: coarse) { .btn, .seg button, .input, .link-btn { min-height: 44px; } .offer, .vsel-menu li { min-height: 44px; } .pd-x, .tip-trigger, .vsel-btn { width: 44px; height: 44px; } }
+</style>
+</head>
+<body>
+  <div class="canvas" aria-hidden="true"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div></div>
+  <div class="frame">
+    <header class="top">
+      <span class="brand">Patronus<span class="dot">.</span></span>
+      <span class="tag">component sheet · Layer 6 · chat surface (primitives, answer, composer, panel)</span>
+    </header>
+
+    <div class="content">
+      <section>
+        <div class="sh"><h2>Buttons</h2><span class="n">.btn</span></div>
+        <div class="row">
+          <button class="btn btn-primary">Ask Patronus</button>
+          <button class="btn btn-ghost">Copy</button>
+          <button class="btn btn-danger">Discard</button>
+          <button class="btn btn-primary" disabled>Disabled</button>
+        </div>
+      </section>
+
+      <section>
+        <div class="sh"><h2>Form controls</h2><span class="n">.input · .seg</span></div>
+        <div class="row">
+          <div class="field"><label for="q">Ask a follow-up</label>
+            <input class="input" id="q" placeholder="Why did SN613 fail to boot?" /></div>
+          <div class="field"><label>Density</label>
+            <span class="seg" role="group" aria-label="Density">
+              <button aria-pressed="true">Comfortable</button><button aria-pressed="false">Dense</button>
+            </span></div>
+        </div>
+      </section>
+
+      <section>
+        <div class="sh"><h2>Chips &amp; badges</h2><span class="n">state vocabulary</span></div>
+        <div class="row">
+          <span class="chip chip-ok">high confidence</span>
+          <span class="chip chip-warn">low confidence</span>
+          <span class="chip chip-danger">warranty expired</span>
+          <span class="chip chip-info">2 related cases</span>
+          <span class="badge">10 cases</span><span class="badge">open</span><span class="badge">v2.7.1</span>
+        </div>
+        <div class="row"><span class="cap">Inline entities (in prose)</span>
+          <span>Serial <span class="ent ent-sn">SN613</span>, part <span class="ent">SBC board</span>, ref <span class="ent ent-case">Case 00003398</span>.</span>
+        </div>
+      </section>
+
+      <section>
+        <div class="sh"><h2>Tooltips</h2><span class="n">.tip · --z-tooltip</span></div>
+        <div class="row">
+          <span>Retrieval confidence
+            <span class="has-tip"><button class="tip-trigger" aria-label="What confidence means">?</button><span class="tip" role="tooltip">How close the retrieved cases are to your question. Below the 0.45 floor, Patronus refuses rather than guessing.</span></span>
+          </span>
+          <span style="margin-left:26px">K value
+            <span class="has-tip"><button class="tip-trigger" aria-label="What K means">?</button><span class="tip" role="tooltip">K is how many case chunks are retrieved to ground the answer. Higher K means more context, and slower.</span></span>
+          </span>
+        </div>
+        <p class="hint-note" style="max-width:540px;margin-top:12px">Reveals on hover and on keyboard focus; the trigger is a real button. The bubble sits at <code style="font-family:var(--font-mono);color:var(--accent-text)">--z-tooltip</code> (600), above every surface.</p>
+      </section>
+
+      <section>
+        <div class="sh"><h2>Patronus answer card</h2><span class="n">3 states</span></div>
+
+        <span class="cap">High confidence</span>
+        <article class="answer-card">
+          <div class="ac-head"><span class="who">Patronus</span><span class="chip chip-ok conf">high confidence</span></div>
+          <div class="ac-body">
+            <p>Power is alive but there's no display after the CMOS swap, which points at the <span class="ent">SBC board</span> rather than the touchscreen. On boot, check the SSD activity LED on serial <span class="ent ent-sn">SN613</span>; if it's dark, reseat the board before ordering a replacement. <span class="cite">(Case 00003398)</span></p>
+          </div>
+          <div class="ac-divider"></div>
+          <div class="offers">
+            <div class="oh">You might also want</div>
+            <div class="offer"><div class="oi">≈</div><div class="ot"><div class="t">Same symptom on a Ginkgo, fixed by SBC reseat</div><div class="s">Case 00002977</div></div><span class="chip chip-ok">resolved</span></div>
+            <div class="offer"><div class="oi">→</div><div class="ot"><div class="t">Full 14-visit service history for SN613</div></div><span class="go">→</span></div>
+          </div>
+          <div class="ac-foot">
+            <div class="cites"><span class="cite-chip">Case 00003398</span></div>
+            <div class="spacer"></div>
+            <div class="ac-actions"><button class="link-btn">Copy</button><button class="link-btn">Cited sources</button></div>
+          </div>
+        </article>
+
+        <span class="cap" style="margin-top:18px;display:block">Low confidence</span>
+        <article class="answer-card">
+          <div class="ac-head"><span class="who">Patronus</span><span class="chip chip-warn conf">low confidence</span></div>
+          <div class="ac-body">
+            <p>The closest case suggests a firmware mismatch after the v2.7 update, but the match is weak. If the display flickers rather than staying dark, try reflashing the SSD image. <span class="cite">(Case 00003142)</span></p>
+          </div>
+          <div class="note note-warn"><span class="ic">!</span><span>Lower-confidence match. Verify against the case before acting; I may be reaching.</span></div>
+          <div class="ac-foot">
+            <div class="cites"><span class="cite-chip">Case 00003142</span></div>
+            <div class="spacer"></div>
+            <div class="ac-actions"><button class="link-btn">Copy</button></div>
+          </div>
+        </article>
+
+        <span class="cap" style="margin-top:18px;display:block">Refusal (retrieval missed the guardrail)</span>
+        <article class="answer-card">
+          <div class="ac-head"><span class="who">Patronus</span></div>
+          <div class="ac-body">
+            <p>I don't have that in the case data, so I won't guess. If you can give me a case number or the instrument serial, I'll pull what's on file.</p>
+          </div>
+          <div class="ac-foot">
+            <div class="spacer"></div>
+            <div class="ac-actions"><button class="link-btn">Rephrase</button></div>
+          </div>
+        </article>
+      </section>
+
+      <section>
+        <div class="sh"><h2>Composer</h2><span class="n">.composer</span></div>
+        <label class="cap" for="composer-input" style="display:block;margin-bottom:8px">Ask Patronus</label>
+        <div class="composer">
+          <textarea id="composer-input" rows="1" placeholder="Ask about a case, instrument, or part…" aria-label="Ask Patronus"></textarea>
+          <div class="composer-actions">
+            <span class="has-tip">
+              <button class="tip-trigger" aria-label="About answer length and sources">?</button>
+              <span class="tip" role="tooltip">How much detail Patronus gives. Sources are chosen automatically from your prompt, and may be blended.</span>
+            </span>
+            <div class="vsel">
+              <button class="vsel-btn" aria-haspopup="listbox" aria-expanded="false" aria-controls="vsel-answer-len" aria-label="Answer length: Standard"><span class="vsel-cur">S</span></button>
+              <ul class="vsel-menu" id="vsel-answer-len" role="listbox" aria-label="Answer length">
+                <li role="option" tabindex="-1" aria-selected="false">Brief</li>
+                <li role="option" tabindex="-1" aria-selected="true">Standard</li>
+                <li role="option" tabindex="-1" aria-selected="false">Verbose</li>
+              </ul>
+            </div>
+            <button class="btn btn-primary">Ask</button>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <div class="sh"><h2>Disclosure panel</h2><span class="n">instrument / case / part</span></div>
+        <div class="row" style="align-items:flex-start; gap:20px">
+          <div class="panel-demo">
+            <div class="pd-head">
+              <div><div class="pd-kind">Instrument</div><h3 class="pd-title"><span class="mono">Arbor Aspen · SN613</span></h3></div>
+              <button class="pd-x" aria-label="Close panel">✕</button>
+            </div>
+            <div class="pd-body">
+              <dl class="facts"><dt>Installed</dt><dd>2021-03-08</dd><dt>Warranty</dt><dd>expired · 2024-03</dd><dt>SW version</dt><dd>v2.7.1</dd><dt>Open cases</dt><dd>2</dd></dl>
+              <div class="sec-h">Open cases</div>
+              <div class="offer"><div class="oi">613</div><div class="ot"><div class="t">No display after CMOS swap</div><div class="s">Case 00003398</div></div><span class="badge">open</span></div>
+              <div class="offer"><div class="oi">613</div><div class="ot"><div class="t">Pressure sensor drift</div><div class="s">Case 00003401</div></div><span class="badge">open</span></div>
+              <div class="sec-h">Service history</div>
+              <div class="offer"><div class="oi">✓</div><div class="ot"><div class="t">Annual PM completed</div><div class="s">Case 00002810</div></div><span class="chip chip-ok">resolved</span></div>
+              <div class="offer"><div class="oi">→</div><div class="ot"><div class="t">Full 14-visit history</div></div><span class="go">→</span></div>
+            </div>
+          </div>
+          <p class="hint-note">Same shape for a <strong style="color:var(--text)">case</strong> (facts + related cases with suggested resolutions) or a <strong style="color:var(--text)">part</strong> (facts + where-used). Only the facts rows and section content change; the header, elevation, and offer rows are constant.</p>
+        </div>
+      </section>
+    </div>
+  </div>
+
+<script>
+  document.querySelectorAll(".seg").forEach(seg=>seg.addEventListener("click",e=>{
+    const b=e.target.closest("button"); if(!b) return;
+    seg.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed", String(x===b)));
+  }));
+
+  // verbosity selector: single pill that expands vertically to reveal options
+  document.querySelectorAll(".vsel").forEach(vsel=>{
+    const btn=vsel.querySelector(".vsel-btn"), cur=vsel.querySelector(".vsel-cur");
+    const opts=[...vsel.querySelectorAll('[role="option"]')];
+    const setOpen=o=>{ vsel.classList.toggle("open",o); btn.setAttribute("aria-expanded",String(o)); };
+    const pick=li=>{ opts.forEach(o=>o.setAttribute("aria-selected",String(o===li)));
+      const full=li.textContent.trim(); cur.textContent=full.charAt(0); btn.setAttribute("aria-label","Answer length: "+full); };
+    btn.addEventListener("click",e=>{ e.stopPropagation(); setOpen(!vsel.classList.contains("open")); });
+    opts.forEach(li=>li.addEventListener("click",()=>{ pick(li); setOpen(false); btn.focus(); }));
+    vsel.addEventListener("keydown",e=>{
+      if(e.key==="Escape"){ setOpen(false); btn.focus(); return; }
+      if(e.key==="ArrowDown"||e.key==="ArrowUp"){
+        e.preventDefault(); if(!vsel.classList.contains("open")) setOpen(true);
+        let i=opts.findIndex(o=>o.getAttribute("aria-selected")==="true");
+        i=e.key==="ArrowDown"?Math.min(opts.length-1,i+1):Math.max(0,i-1);
+        pick(opts[i]); opts[i].focus();
+      }
+    });
+  });
+  document.addEventListener("click",()=>document.querySelectorAll(".vsel.open").forEach(v=>{
+    v.classList.remove("open"); v.querySelector(".vsel-btn").setAttribute("aria-expanded","false");
+  }));
+</script>
+</body>
+</html>

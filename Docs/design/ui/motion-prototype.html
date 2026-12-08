@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Patronus · motion prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    /* palette (Layer 2, dark) */
+    --bg: oklch(0.150 0.010 260); --surface: oklch(0.185 0.013 260);
+    --surface-raised: oklch(0.225 0.015 260); --border: oklch(0.320 0.017 260);
+    --text: oklch(0.950 0.006 260); --text-strong: oklch(0.980 0.006 250);
+    --text-muted: oklch(0.700 0.014 260);
+    --accent: oklch(0.640 0.140 245); --accent-text: oklch(0.780 0.110 235);
+    --accent-fg: oklch(0.160 0.030 260);
+    --info: oklch(0.800 0.110 216); --ok: oklch(0.740 0.130 150); --danger: oklch(0.680 0.170 25);
+    /* type (Layer 3) */
+    --font-sans: "IBM Plex Sans", -apple-system, "Segoe UI", Roboto, sans-serif;
+    --font-mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+    /* motion (Layer 4 — under test) */
+    --ease-out: cubic-bezier(0.16, 1, 0.3, 1);   /* expo-out: quick, precise, no overshoot */
+    --dur-quick: 140ms;   /* hovers, chips */
+    --dur-base: 200ms;    /* most UI transitions */
+    --dur-panel: 300ms;   /* the spatial-disclosure beat */
+    --stagger: 45ms;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--font-sans);
+    font-size: 15px; line-height: 1.55; -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+  :focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; border-radius: 4px; }
+
+  .top { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; padding: 14px 20px; border-bottom: 1px solid var(--border); }
+  .top .brand { font-weight: 600; color: var(--text-strong); letter-spacing: -0.01em; }
+  .top .brand .dot { color: var(--accent-text); }
+  .top .spacer { flex: 1; }
+  .ctl { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--text-muted); }
+  .seg { display: inline-flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+  .seg button { font: inherit; font-size: 12px; background: transparent; color: var(--text-muted);
+    border: 0; padding: 5px 11px; cursor: pointer; transition: background var(--dur-quick) var(--ease-out), color var(--dur-quick) var(--ease-out); }
+  .seg button[aria-pressed="true"] { background: color-mix(in oklch, var(--accent) 22%, transparent); color: var(--text-strong); }
+  .seg button:not(:last-child) { border-right: 1px solid var(--border); }
+
+  .wrap { padding: 22px; height: calc(100% - 58px); }
+  .hint { font-size: 12.5px; color: var(--text-muted); margin: 0 0 14px; max-width: 75ch; }
+  .hint b { color: var(--accent-text); font-weight: 600; }
+
+  /* STAGE: chat + panel. Panel sits behind chat and is revealed as chat narrows. */
+  .stage { position: relative; display: grid; grid-template-columns: 1fr 0fr; gap: 0;
+    height: calc(100% - 34px); max-width: 1100px; margin: 0 auto;
+    transition: grid-template-columns var(--dur-panel) var(--ease-out), gap var(--dur-panel) var(--ease-out); }
+  /* chat stays the main screen (65%); panel is a supporting aside (35%) */
+  .stage.open { grid-template-columns: 65fr 35fr; gap: 16px; }
+
+  .chat { position: relative; z-index: 2; background: var(--surface); border: 1px solid var(--border);
+    border-radius: 14px; padding: 18px 20px; overflow: hidden; display: flex; flex-direction: column;
+    /* the right-edge shadow makes chat read as ON TOP of the hidden panel */
+    box-shadow: 0 0 0 0 transparent; transition: box-shadow var(--dur-panel) var(--ease-out); }
+  .stage.open .chat { box-shadow: 14px 0 26px -14px rgba(0,0,0,0.55); }
+
+  .panel { position: relative; z-index: 1; min-width: 0; overflow: hidden; border-radius: 14px; }
+  .panel .inner { height: 100%; background: var(--surface-raised); border: 1px solid var(--border);
+    border-radius: 14px; padding: 18px 20px; overflow-y: auto;
+    opacity: 0; transform: translateX(-34px);   /* tucked under the chat */
+    transition: opacity var(--dur-base) var(--ease-out), transform var(--dur-panel) var(--ease-out); }
+  .stage.open .panel .inner { opacity: 1; transform: translateX(0);
+    transition-delay: 110ms; }   /* BEAT 2: after the chat has moved aside */
+
+  /* chat content */
+  .who { font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent-text);
+    font-weight: 600; margin-bottom: 8px; }
+  .answer { font-size: 15px; line-height: 1.6; max-width: 62ch; }
+  .answer p { margin: 0 0 12px; }
+  .ent { color: var(--accent-text); font-weight: 600; cursor: pointer; border-radius: 4px;
+    padding: 0 2px; transition: background var(--dur-quick) var(--ease-out); }
+  .ent:hover { background: color-mix(in oklch, var(--accent) 20%, transparent); }
+  .ent.sn { color: var(--info); font-family: var(--font-mono); font-weight: 500; }
+  .cite { font-family: var(--font-mono); font-size: 12px; color: var(--text-muted); }
+  .composer { margin-top: auto; display: flex; gap: 8px; padding-top: 14px; }
+  .composer input { flex: 1; background: var(--bg); border: 1px solid var(--border); border-radius: 9px;
+    padding: 9px 12px; color: var(--text); font: inherit; font-size: 14px; }
+  .composer button { background: var(--accent); color: var(--accent-fg); border: 0; border-radius: 9px;
+    padding: 9px 16px; font: inherit; font-weight: 600; font-size: 13px; cursor: pointer; }
+
+  /* panel content */
+  .p-head { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 4px; }
+  .p-kind { font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-muted); font-weight: 600; }
+  .p-title { font-size: 22px; font-weight: 600; color: var(--text-strong); letter-spacing: -0.01em; margin: 2px 0 0; text-wrap: balance; }
+  .p-title .mono { font-family: var(--font-mono); font-weight: 500; }
+  .x { margin-left: auto; background: transparent; border: 1px solid var(--border); color: var(--text-muted);
+    border-radius: 8px; width: 30px; height: 30px; cursor: pointer; font-size: 15px; flex: none;
+    transition: background var(--dur-quick) var(--ease-out), color var(--dur-quick) var(--ease-out); }
+  .x:hover { background: var(--surface); color: var(--text); }
+  .facts { display: grid; grid-template-columns: auto 1fr; gap: 4px 16px; margin: 16px 0 6px; font-size: 13px; }
+  .facts dt { color: var(--text-muted); } .facts dd { margin: 0; font-family: var(--font-mono); font-size: 12.5px; }
+  .sec-h { font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-muted);
+    font-weight: 600; margin: 20px 0 10px; }
+
+  /* offers — the entrance under test */
+  /* hairline rows, not cards — avoids nesting cards inside the panel */
+  .offer { display: flex; align-items: center; gap: 12px; padding: 11px 6px;
+    border-bottom: 1px solid color-mix(in oklch, var(--border) 55%, transparent); border-radius: 6px;
+    opacity: 0; transform: translateY(8px); will-change: opacity, transform;
+    transition: opacity var(--dur-base) var(--ease-out), transform var(--dur-base) var(--ease-out); }
+  .offer:last-child { border-bottom: 0; }
+  /* crossfade: fade only, no travel (higher specificity than the reveal's translateY(0)) */
+  .stage.crossfade .panel .inner .offer { transform: none;
+    transition: opacity var(--dur-base) var(--ease-out); }
+  .stage.open.reveal .offer { opacity: 1; transform: translateY(0); }
+  .offer .oi { width: 30px; height: 30px; border-radius: 8px; flex: none; display: grid; place-items: center;
+    background: color-mix(in oklch, var(--info) 16%, transparent); color: var(--info); font-family: var(--font-mono); font-size: 12px; }
+  .offer .ot { flex: 1; min-width: 0; }
+  .offer .ot .t { font-size: 13.5px; color: var(--text-strong); font-weight: 500; }
+  .offer .ot .s { font-size: 12px; color: var(--text-muted); }
+  .offer .go { color: var(--accent-text); font-size: 13px; }
+  .badge { font-family: var(--font-mono); font-size: 11px; color: var(--text-muted); }
+  .chip { font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; font-family: var(--font-sans);
+    background: color-mix(in oklch, var(--ok) 16%, transparent); color: var(--ok);
+    box-shadow: inset 0 0 0 1px color-mix(in oklch, var(--ok) 36%, transparent); }
+  .chip.warn { background: color-mix(in oklch, var(--danger) 14%, transparent); color: var(--danger);
+    box-shadow: inset 0 0 0 1px color-mix(in oklch, var(--danger) 34%, transparent); }
+
+  /* Responsive note: current layout contract keeps side reveal beside chat down to
+     768px with mutually exclusive secondary panes; phones use one full-screen sheet.
+     This older motion specimen still demonstrates the wide-screen choreography only. */
+  @media (max-width: 1024px) {
+    html, body { height: auto; }
+    .wrap { height: auto; }
+    .stage, .stage.open { display: flex; flex-direction: column; height: auto; }
+    .stage.open .chat { box-shadow: none; }
+    .panel { display: none; }
+    .stage.open .panel { display: block; margin-top: 16px; }
+    .panel .inner { transform: none; }   /* fade in place, no horizontal slide when stacked */
+  }
+  /* Touch/pen (Surface, phone): 44px minimum hit targets. */
+  @media (pointer: coarse) {
+    .seg button { padding: 0 16px; min-height: 44px; }
+    .composer input, .composer button { min-height: 44px; }
+    .x { width: 44px; height: 44px; }
+    .ent { padding: 2px 5px; }
+  }
+
+  /* REDUCED MOTION: manual toggle + OS setting. No transforms; short crossfade only. */
+  .reduced .stage, .reduced .chat, .reduced .panel .inner, .reduced .offer,
+  .reduced .seg button, .reduced .ent, .reduced .x {
+    transition-duration: 1ms !important; transition-delay: 0ms !important; }
+  .reduced .panel .inner, .reduced .offer { transform: none !important; }
+  .reduced .stage.open .panel .inner { transition: opacity 120ms linear !important; }
+  .reduced .stage.open.reveal .offer { transition: opacity 120ms linear !important; }
+  @media (prefers-reduced-motion: reduce) {
+    .stage, .chat, .panel .inner, .offer, .ent, .x { transition-duration: 1ms !important; transition-delay: 0ms !important; }
+    .panel .inner, .offer { transform: none !important; }
+    .stage.open .panel .inner, .stage.open.reveal .offer { transition: opacity 120ms linear !important; }
+  }
+</style>
+</head>
+<body>
+  <div class="top">
+    <span class="brand">Patronus<span class="dot">.</span></span>
+    <div class="spacer"></div>
+    <div class="ctl">Offer entrance
+      <span class="seg" id="mode">
+        <button data-mode="stagger" aria-pressed="true">Staggered</button>
+        <button data-mode="crossfade" aria-pressed="false">Crossfade</button>
+      </span>
+    </div>
+    <div class="ctl">Reduced motion
+      <span class="seg" id="rm">
+        <button data-rm="off" aria-pressed="true">Off</button>
+        <button data-rm="on" aria-pressed="false">On</button>
+      </span>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <p class="hint">Click a highlighted entity in the answer (<b>SN613</b>, <b>SBC board</b>, or <b>Case 00003398</b>) to watch the chat dock aside and the panel emerge from underneath.</p>
+    <div class="stage stagger" id="stage">
+      <section class="chat">
+        <div class="who">Patronus</div>
+        <div class="answer">
+          <p>Power is alive but there's no display after the CMOS swap, which points at the <span class="ent" data-ent="sbc">SBC board</span> rather than the touchscreen. On boot, check the SSD activity LED on serial <span class="ent sn" data-ent="sn">SN613</span>; if it's dark, reseat the board before ordering a replacement. <span class="cite">(<span class="ent" data-ent="case" style="font-family:var(--font-mono)">Case 00003398</span>)</span></p>
+          <p style="color:var(--text-muted);font-size:13.5px">I've lined up the instrument history and two related cases should you want them.</p>
+        </div>
+        <div class="composer">
+          <input placeholder="Ask a follow-up…" aria-label="Ask a follow-up" />
+          <button>Send</button>
+        </div>
+      </section>
+
+      <aside class="panel"><div class="inner" id="panelInner"><!-- filled by JS --></div></aside>
+    </div>
+  </div>
+
+<script>
+  const DATA = {
+    sn: { kind: "Instrument", title: '<span class="mono">Arbor Aspen · SN613</span>',
+      facts: [["Installed","2021-03-08"],["Warranty","expired · 2024-03"],["SW version","v2.7.1"],["Open cases","2"]],
+      offersHead: "Open cases on this instrument",
+      offers: [
+        ["613","00003398","No display after CMOS swap","warn:open"],
+        ["613","00003401","Pressure sensor drift","open"],
+        ["→","hist","View full 14-visit service history",""],
+      ]},
+    case: { kind: "Case", title: '<span class="mono">Case 00003398</span>',
+      facts: [["Instrument","Arbor Aspen · 613"],["Opened","2025-11-02"],["Status","in progress"],["FAS","Marco P."]],
+      offersHead: "Related cases · suggested resolutions",
+      offers: [
+        ["≈","00002977","Same symptom on Ginkgo, fixed by SBC reseat","resolved"],
+        ["≈","00003142","No-display after firmware, fixed by SSD reflash","resolved"],
+        ["→","kb","KB: Aspen boot / display diagnostics",""],
+      ]},
+    sbc: { kind: "Part", title: "SBC board",
+      facts: [["Part","SBC-ASPEN-3"],["Used in","Arbor Aspen, Ginkgo"],["In stock","4"],["Lead time","3 days"]],
+      offersHead: "Where this part appears",
+      offers: [
+        ["≈","00002977","Reseat resolved no-display","resolved"],
+        ["613","asset","Fitted to SN613 (this instrument)",""],
+        ["→","order","Order replacement SBC-ASPEN-3",""],
+      ]},
+  };
+
+  const stage = document.getElementById("stage");
+  const inner = document.getElementById("panelInner");
+  let mode = "stagger";
+
+  function chipFor(tag){
+    if(!tag) return "";
+    if(tag==="resolved") return '<span class="chip">resolved</span>';
+    if(tag==="warn:open") return '<span class="chip warn">open</span>';
+    if(tag==="open") return '<span class="badge">open</span>';
+    return "";
+  }
+
+  function render(key){
+    const d = DATA[key];
+    const facts = d.facts.map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join("");
+    const offers = d.offers.map(([ic,id,txt,tag],i)=>`
+      <div class="offer" style="--i:${i}">
+        <div class="oi">${ic}</div>
+        <div class="ot"><div class="t">${txt}</div><div class="s">${id.length>=6?id:""}</div></div>
+        ${chipFor(tag) || '<span class="go">→</span>'}
+      </div>`).join("");
+    inner.innerHTML = `
+      <div class="p-head">
+        <div><div class="p-kind">${d.kind}</div><h2 class="p-title">${d.title}</h2></div>
+        <button class="x" id="closeBtn" aria-label="Close">✕</button>
+      </div>
+      <dl class="facts">${facts}</dl>
+      <div class="sec-h">${d.offersHead}</div>
+      ${offers}`;
+    document.getElementById("closeBtn").addEventListener("click", close);
+  }
+
+  function open(key){
+    render(key);
+    stage.classList.remove("reveal");
+    stage.classList.add("open");
+    // per-offer stagger delay (base 150ms after panel begins, + i*step); crossfade = uniform
+    inner.querySelectorAll(".offer").forEach(el=>{
+      const i = +el.style.getPropertyValue("--i") || 0;
+      el.style.transitionDelay = (mode==="stagger") ? `${170 + i*45}ms` : "170ms";
+    });
+    // next frame → trigger the offer reveal (BEAT 3, after panel content is in)
+    requestAnimationFrame(()=>requestAnimationFrame(()=>stage.classList.add("reveal")));
+  }
+  function close(){ stage.classList.remove("open","reveal"); }
+
+  document.querySelectorAll(".ent").forEach(e=>{
+    e.setAttribute("role","button"); e.setAttribute("tabindex","0");
+    const go = ()=>open(e.dataset.ent);
+    e.addEventListener("click", go);
+    e.addEventListener("keydown", ev=>{ if(ev.key==="Enter" || ev.key===" "){ ev.preventDefault(); go(); }});
+  });
+
+  document.getElementById("mode").addEventListener("click",e=>{
+    const b = e.target.closest("button"); if(!b) return;
+    mode = b.dataset.mode;
+    document.querySelectorAll("#mode button").forEach(x=>x.setAttribute("aria-pressed", String(x===b)));
+    stage.classList.toggle("stagger", mode==="stagger");
+    stage.classList.toggle("crossfade", mode==="crossfade");
+  });
+  document.getElementById("rm").addEventListener("click",e=>{
+    const b = e.target.closest("button"); if(!b) return;
+    document.querySelectorAll("#rm button").forEach(x=>x.setAttribute("aria-pressed", String(x===b)));
+    document.body.classList.toggle("reduced", b.dataset.rm==="on");
+  });
+</script>
+</body>
+</html>

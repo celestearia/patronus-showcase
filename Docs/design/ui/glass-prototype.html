@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Patronus · glass frame prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: oklch(0.150 0.010 260); --surface: oklch(0.185 0.013 260);
+    --surface-raised: oklch(0.225 0.015 260); --border: oklch(0.320 0.017 260);
+    --text: oklch(0.950 0.006 260); --text-strong: oklch(0.980 0.006 250);
+    --text-muted: oklch(0.700 0.014 260);
+    --accent: oklch(0.640 0.140 245); --accent-text: oklch(0.780 0.110 235);
+    --accent-fg: oklch(0.160 0.030 260); --info: oklch(0.800 0.110 216); --ok: oklch(0.740 0.130 150);
+    --font-sans: "IBM Plex Sans", -apple-system, "Segoe UI", Roboto, sans-serif;
+    --font-mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+    --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+
+    /* ── GLASS FRAME tokens (the chrome only; panes stay solid) ── */
+    --glass-blur: 26px;
+    --frame-tint: color-mix(in oklch, var(--bg) 62%, transparent);
+    --glass-edge: color-mix(in oklch, white 14%, transparent);
+    --glass-specular: inset 0 1px 0 color-mix(in oklch, white 18%, transparent);
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body { margin: 0; color: var(--text); font-family: var(--font-sans); font-size: 15px;
+    line-height: 1.55; -webkit-font-smoothing: antialiased; overflow: hidden; background: var(--bg); }
+  :focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; border-radius: 4px; }
+
+  /* CANVAS behind the glass — a pure palette color field the frame refracts */
+  .canvas { position: fixed; inset: 0; z-index: 0; overflow: hidden;
+    background: radial-gradient(1200px 800px at 20% 0%, oklch(0.28 0.06 263), transparent 60%),
+                radial-gradient(1000px 700px at 100% 40%, oklch(0.26 0.05 216), transparent 60%),
+                var(--bg); }
+  .canvas .blob { position: absolute; border-radius: 50%; filter: blur(80px); }
+  .b1 { width: 500px; height: 500px; left: -60px; top: -90px; background: oklch(0.56 0.14 250); opacity: 0.55; }
+  .b2 { width: 580px; height: 580px; right: -150px; top: 10%; background: oklch(0.64 0.13 216); opacity: 0.42; }
+  .b3 { width: 440px; height: 440px; left: 30%; bottom: -170px; background: oklch(0.52 0.16 285); opacity: 0.45; }
+  .b4 { width: 360px; height: 360px; right: 22%; bottom: 4%; background: oklch(0.60 0.13 242); opacity: 0.35; }
+
+  /* GLASS FRAME — the whole app chrome; refracts the canvas behind it */
+  .frame { position: relative; z-index: 1; height: 100%; display: flex; flex-direction: column;
+    background: var(--frame-tint);
+    -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(1.6) brightness(1.06);
+    backdrop-filter: blur(var(--glass-blur)) saturate(1.6) brightness(1.06); }
+  /* refraction/distortion of the canvas seen through the frame */
+  .frame::before { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 0;
+    -webkit-backdrop-filter: url(#glassRefract); backdrop-filter: url(#glassRefract); }
+  .frame > * { position: relative; z-index: 1; }
+
+  .top { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; padding: 14px 22px; }
+  .top .brand { font-weight: 600; color: var(--text-strong); letter-spacing: -0.01em; }
+  .top .brand .dot { color: var(--accent-text); }
+  .top .spacer { flex: 1; }
+  .ctl { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--text-muted); }
+  .seg { display: inline-flex; border: 1px solid var(--glass-edge); border-radius: 8px; overflow: hidden;
+    background: color-mix(in oklch, var(--bg) 30%, transparent); }
+  .seg button { font: inherit; font-size: 12px; background: transparent; color: var(--text-muted);
+    border: 0; padding: 6px 12px; cursor: pointer; transition: background var(--ease-out) 140ms, color var(--ease-out) 140ms; }
+  .seg button[aria-pressed="true"] { background: color-mix(in oklch, var(--accent) 34%, transparent); color: var(--text-strong); }
+  .seg button:not(:last-child) { border-right: 1px solid var(--glass-edge); }
+
+  /* the glass gutter between/around the panes is just the frame showing through */
+  .stage { flex: 1; display: grid; grid-template-columns: 62fr 38fr; gap: 20px; padding: 6px 22px 24px; min-height: 0; }
+
+  /* SOLID panes — chat + panel. Opaque, fully legible, floating on the glass frame. */
+  .pane { background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+    box-shadow: 0 22px 54px -24px rgba(0,0,0,0.7), var(--glass-specular); min-height: 0; }
+  .chat { --s: var(--surface); padding: 20px 22px; display: flex; flex-direction: column; }
+  .panel { background: var(--surface-raised); display: flex; flex-direction: column; overflow: hidden; }
+
+  .who { font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent-text);
+    font-weight: 600; margin-bottom: 8px; }
+  .answer { font-size: 15px; line-height: 1.62; max-width: 60ch; }
+  .answer p { margin: 0 0 12px; }
+  .ent { color: var(--accent-text); font-weight: 600; cursor: pointer; border-radius: 4px; padding: 0 3px;
+    transition: background var(--ease-out) 140ms; }
+  .ent:hover { background: color-mix(in oklch, var(--accent) 26%, transparent); }
+  .ent.sn { color: var(--info); font-family: var(--font-mono); font-weight: 500; }
+  .cite { font-family: var(--font-mono); font-size: 12px; color: var(--text-muted); }
+  .composer { margin-top: auto; display: flex; gap: 8px; padding-top: 16px; }
+  .composer input { flex: 1; background: var(--bg); border: 1px solid var(--border); border-radius: 10px;
+    padding: 10px 13px; color: var(--text); font: inherit; font-size: 14px; }
+  .composer button { background: var(--accent); color: var(--accent-fg); border: 0; border-radius: 10px;
+    padding: 10px 17px; font: inherit; font-weight: 600; font-size: 13px; cursor: pointer; }
+
+  .p-head { padding: 16px 18px 13px; display: flex; align-items: flex-start; gap: 10px;
+    border-bottom: 1px solid var(--border); }
+  .p-kind { font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-muted); font-weight: 600; }
+  .p-title { font-size: 21px; font-weight: 600; color: var(--text-strong); letter-spacing: -0.01em; margin: 2px 0 0; text-wrap: balance; }
+  .p-title .mono { font-family: var(--font-mono); font-weight: 500; }
+  .x { margin-left: auto; background: var(--surface); border: 1px solid var(--border); color: var(--text-muted);
+    border-radius: 8px; width: 30px; height: 30px; cursor: pointer; font-size: 15px; flex: none; }
+  .p-body { overflow-y: auto; padding: 14px 18px 20px; min-height: 0; }
+  .facts { display: grid; grid-template-columns: auto 1fr; gap: 5px 16px; margin: 2px 0 6px; font-size: 13px; }
+  .facts dt { color: var(--text-muted); } .facts dd { margin: 0; font-family: var(--font-mono); font-size: 12.5px; }
+  .sec-h { font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-muted);
+    font-weight: 600; margin: 20px 0 10px; }
+  .offer { display: flex; align-items: center; gap: 12px; padding: 11px 6px;
+    border-bottom: 1px solid color-mix(in oklch, var(--border) 55%, transparent); border-radius: 6px; }
+  .offer:last-child { border-bottom: 0; }
+  .offer .oi { width: 30px; height: 30px; border-radius: 8px; flex: none; display: grid; place-items: center;
+    background: color-mix(in oklch, var(--info) 20%, transparent); color: var(--info); font-family: var(--font-mono); font-size: 12px; }
+  .offer .ot { flex: 1; min-width: 0; } .offer .ot .t { font-size: 13.5px; color: var(--text-strong); font-weight: 500; }
+  .offer .ot .s { font-size: 12px; color: var(--text-muted); }
+  .offer .go { color: var(--accent-text); font-size: 13px; }
+  .chip { font-size: 11px; font-weight: 600; padding: 2px 9px; border-radius: 999px;
+    background: color-mix(in oklch, var(--ok) 18%, transparent); color: var(--ok);
+    box-shadow: inset 0 0 0 1px color-mix(in oklch, var(--ok) 38%, transparent); }
+
+  /* REDUCED TRANSPARENCY — frame goes solid, no blur (panes are already solid) */
+  .solid .frame { background: var(--bg); -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+  .solid .frame::before, .solid .canvas { display: none; }
+  @media (prefers-reduced-transparency: reduce) {
+    .frame { background: var(--bg) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+    .frame::before, .canvas { display: none; }
+  }
+  @media (max-width: 1024px) { body { overflow: auto; } .stage { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <filter id="glassRefract" x="-20%" y="-20%" width="140%" height="140%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.006 0.011" numOctaves="2" seed="11" result="n"/>
+      <feGaussianBlur in="n" stdDeviation="0.5" result="nb"/>
+      <feDisplacementMap in="SourceGraphic" in2="nb" scale="16" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+  </svg>
+
+  <div class="canvas" aria-hidden="true">
+    <div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div><div class="blob b4"></div>
+  </div>
+
+  <div class="frame">
+    <header class="top">
+      <span class="brand">Patronus<span class="dot">.</span></span>
+      <div class="spacer"></div>
+      <div class="ctl">Glass frame
+        <span class="seg" id="glassToggle">
+          <button data-glass="on" aria-pressed="true">On</button>
+          <button data-glass="off" aria-pressed="false">Off</button>
+        </span>
+      </div>
+      <div class="ctl">Reduced transparency
+        <span class="seg" id="rtToggle">
+          <button data-rt="off" aria-pressed="true">Off</button>
+          <button data-rt="on" aria-pressed="false">On</button>
+        </span>
+      </div>
+    </header>
+
+    <div class="stage">
+      <section class="pane chat">
+        <div class="who">Patronus</div>
+        <div class="answer">
+          <p>Power is alive but there's no display after the CMOS swap, which points at the <span class="ent" data-ent="sbc">SBC board</span> rather than the touchscreen. On boot, check the SSD activity LED on serial <span class="ent sn" data-ent="sn">SN613</span>; if it's dark, reseat the board before ordering a replacement. <span class="cite">(<span class="ent" data-ent="case" style="font-family:var(--font-mono)">Case 00003398</span>)</span></p>
+          <p style="color:var(--text-muted);font-size:13.5px">The chat and panel are solid; the frame around them is the glass. Drag the window over other content to see it refract.</p>
+        </div>
+        <div class="composer">
+          <input placeholder="Ask a follow-up…" aria-label="Ask a follow-up" />
+          <button>Send</button>
+        </div>
+      </section>
+
+      <aside class="pane panel">
+        <div class="p-head">
+          <div><div class="p-kind" id="pKind">Instrument</div><h2 class="p-title" id="pTitle"><span class="mono">Arbor Aspen · SN613</span></h2></div>
+          <button class="x" aria-label="Close">✕</button>
+        </div>
+        <div class="p-body" id="pBody"></div>
+      </aside>
+    </div>
+  </div>
+
+<script>
+  const DATA = {
+    sn: { kind:"Instrument", title:'<span class="mono">Arbor Aspen · SN613</span>',
+      facts:[["Installed","2021-03-08"],["Warranty","expired · 2024-03"],["SW version","v2.7.1"],["Location","Sinobay · Lab 3"],["Open cases","2"]], head:"Service history · 14 visits" },
+    case: { kind:"Case", title:'<span class="mono">Case 00003398</span>',
+      facts:[["Instrument","Arbor Aspen · 613"],["Opened","2025-11-02"],["Status","in progress"],["FAS","Marco P."]], head:"Related cases · suggested resolutions" },
+    sbc: { kind:"Part", title:"SBC board",
+      facts:[["Part","SBC-ASPEN-3"],["Used in","Arbor Aspen, Ginkgo"],["In stock","4"],["Lead time","3 days"]], head:"Where this part appears" },
+  };
+  const ROWS = [
+    ["613","00003398","No display after CMOS swap","open"],["613","00003401","Pressure sensor drift","open"],
+    ["≈","00002977","Same symptom on Ginkgo, fixed by SBC reseat","resolved"],["≈","00003142","No-display after firmware, fixed by SSD reflash","resolved"],
+    ["→","kb","KB: Aspen boot / display diagnostics",""],["613","00002810","Annual PM completed","resolved"],
+    ["613","00002614","Electrode replacement","resolved"],["≈","00002233","SBC intermittent boot, reseated","resolved"],
+    ["→","hist","Full 14-visit service history",""],["613","00001998","Firmware update v2.6 to v2.7","resolved"],
+  ];
+  const pKind=document.getElementById("pKind"), pTitle=document.getElementById("pTitle"), pBody=document.getElementById("pBody");
+  function render(key){
+    const d=DATA[key]; pKind.textContent=d.kind; pTitle.innerHTML=d.title;
+    const facts=d.facts.map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join("");
+    const rows=ROWS.map(([ic,id,txt,tag])=>`<div class="offer"><div class="oi">${ic}</div>
+      <div class="ot"><div class="t">${txt}</div><div class="s">${id.length>=6?id:""}</div></div>
+      ${tag==="resolved"?'<span class="chip">resolved</span>':'<span class="go">→</span>'}</div>`).join("");
+    pBody.innerHTML=`<dl class="facts">${facts}</dl><div class="sec-h">${d.head}</div>${rows}`;
+  }
+  render("sn");
+  document.querySelectorAll(".ent").forEach(e=>{
+    e.setAttribute("role","button"); e.setAttribute("tabindex","0");
+    const go=()=>{ render(e.dataset.ent); pBody.scrollTop=0; };
+    e.addEventListener("click",go);
+    e.addEventListener("keydown",ev=>{ if(ev.key==="Enter"||ev.key===" "){ ev.preventDefault(); go(); }});
+  });
+  document.getElementById("glassToggle").addEventListener("click",e=>{
+    const b=e.target.closest("button"); if(!b) return;
+    document.querySelectorAll("#glassToggle button").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));
+    document.body.classList.toggle("solid", b.dataset.glass==="off");
+  });
+  document.getElementById("rtToggle").addEventListener("click",e=>{
+    const b=e.target.closest("button"); if(!b) return;
+    document.querySelectorAll("#rtToggle button").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));
+    document.body.classList.toggle("solid", b.dataset.rt==="on");
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Patronus · typography specimen</title>
+<!-- Specimen only: web fonts loaded from Google for comparison.
+     PRODUCTION SELF-HOSTS these (local/offline tool, no CDN dependency). -->
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet" />
+<style>
+  /* ---- dark palette (Layer 2) ---- */
+  :root {
+    --bg: oklch(0.150 0.010 260); --surface: oklch(0.185 0.013 260);
+    --surface-raised: oklch(0.225 0.015 260); --border: oklch(0.320 0.017 260);
+    --text: oklch(0.950 0.006 260); --text-strong: oklch(0.980 0.006 250);
+    --text-muted: oklch(0.700 0.014 260);
+    --accent: oklch(0.640 0.140 245); --accent-text: oklch(0.780 0.110 235);
+    --info: oklch(0.800 0.110 216); --ok: oklch(0.740 0.130 150);
+    --danger: oklch(0.680 0.170 25);
+    /* type scale — minor third (1.2), tool-calm */
+    --fs-display: 28px; --fs-h1: 22px; --fs-h2: 18px; --fs-body: 15px;
+    --fs-small: 13px; --fs-micro: 11px; --fs-mono: 13.5px;
+    /* font stacks per option */
+    --sys-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    --sys-mono: ui-monospace, "SF Mono", Menlo, monospace;
+    --plex-sans: "IBM Plex Sans", var(--sys-sans);
+    --plex-mono: "IBM Plex Mono", var(--sys-mono);
+    --serif: "Newsreader", Georgia, serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--plex-sans);
+    font-size: var(--fs-body); line-height: 1.55; -webkit-font-smoothing: antialiased; }
+  .page { max-width: 1200px; margin: 0 auto; padding: 30px 22px 72px; }
+  .page > h1 { font-size: var(--fs-display); letter-spacing: -0.02em; margin: 0 0 4px;
+    color: var(--text-strong); font-weight: 600; }
+  .page > p.lead { color: var(--text-muted); font-size: var(--fs-small); margin: 0 0 28px; max-width: 88ch; }
+
+  .opt { border: 1px solid var(--border); border-radius: 14px; padding: 22px; margin-bottom: 22px;
+    background: color-mix(in oklch, var(--surface) 55%, var(--bg)); }
+  .opt.sys   { --sans: var(--sys-sans);  --mono: var(--sys-mono); }
+  .opt.plex  { --sans: var(--plex-sans); --mono: var(--plex-mono); }
+  .opt.serif { --sans: var(--plex-sans); --mono: var(--plex-mono); --prose: var(--serif); }
+  .opt { font-family: var(--sans); }
+
+  .opt > header { display: flex; align-items: baseline; gap: 12px; margin-bottom: 4px;
+    border-bottom: 1px solid var(--border); padding-bottom: 12px; }
+  .opt > header .n { font-size: var(--fs-h2); font-weight: 600; color: var(--text-strong); letter-spacing: -0.01em; }
+  .opt > header .rec { font-size: var(--fs-micro); font-weight: 600; letter-spacing: 0.06em;
+    text-transform: uppercase; color: var(--bg); background: var(--accent-text);
+    padding: 2px 8px; border-radius: 999px; }
+  .opt > header .stk { margin-left: auto; font-family: var(--mono); font-size: 11px; color: var(--text-muted); }
+
+  .cols { display: grid; grid-template-columns: 1fr; gap: 22px; padding-top: 18px; }
+  @media (min-width: 900px) { .cols { grid-template-columns: 0.85fr 1.15fr; } }
+  .colh { font-size: var(--fs-micro); letter-spacing: 0.06em; text-transform: uppercase;
+    color: var(--text-muted); margin: 0 0 12px; }
+
+  /* scale ladder */
+  .ladder > div { display: flex; align-items: baseline; gap: 12px; padding: 6px 0;
+    border-bottom: 1px solid color-mix(in oklch, var(--border) 55%, transparent); }
+  .ladder > div:last-child { border-bottom: 0; }
+  .ladder .meta { font-family: var(--mono); font-size: 10.5px; color: var(--text-muted);
+    width: 88px; flex: none; }
+  .l-display { font-size: var(--fs-display); font-weight: 600; letter-spacing: -0.02em; color: var(--text-strong); }
+  .l-h1 { font-size: var(--fs-h1); font-weight: 600; letter-spacing: -0.01em; color: var(--text-strong); }
+  .l-h2 { font-size: var(--fs-h2); font-weight: 600; color: var(--text-strong); }
+  .l-body { font-size: var(--fs-body); }
+  .l-small { font-size: var(--fs-small); color: var(--text-muted); }
+  .l-micro { font-size: var(--fs-micro); letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-muted); }
+  .l-mono { font-family: var(--mono); font-size: var(--fs-mono); font-weight: 500; }
+
+  /* Patronus answer in context */
+  .answer { background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+    padding: 16px 18px; }
+  .answer .who { font-size: var(--fs-micro); letter-spacing: 0.06em; text-transform: uppercase;
+    color: var(--accent-text); margin-bottom: 8px; font-weight: 600; }
+  .answer .prose { font-family: var(--prose, var(--sans)); font-size: var(--fs-body);
+    line-height: 1.6; margin: 0 0 12px; max-width: 68ch; }
+  .answer .prose.isserif { font-size: 16px; line-height: 1.62; }
+  .ent { color: var(--accent-text); font-weight: 600; font-family: var(--sans); }
+  .ser { font-family: var(--mono); font-weight: 500; color: var(--info); }
+  .cite { font-family: var(--mono); font-size: 12px; color: var(--text-muted); }
+  .chips { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 4px; }
+  .chip { font-size: 11px; font-weight: 600; padding: 2px 9px; border-radius: 999px;
+    background: color-mix(in oklch, var(--info) 16%, transparent); color: var(--info);
+    box-shadow: inset 0 0 0 1px color-mix(in oklch, var(--info) 38%, transparent); }
+  .chip.ok { background: color-mix(in oklch, var(--ok) 16%, transparent); color: var(--ok);
+    box-shadow: inset 0 0 0 1px color-mix(in oklch, var(--ok) 38%, transparent); }
+
+  /* data table — tabular figures matter */
+  table { width: 100%; border-collapse: collapse; margin-top: 16px; font-size: var(--fs-small); }
+  th { text-align: left; font-size: var(--fs-micro); letter-spacing: 0.05em; text-transform: uppercase;
+    color: var(--text-muted); font-weight: 600; padding: 6px 8px; border-bottom: 1px solid var(--border); }
+  td { padding: 6px 8px; border-bottom: 1px solid color-mix(in oklch, var(--border) 55%, transparent); }
+  td.num { font-family: var(--mono); font-variant-numeric: tabular-nums; text-align: right; }
+  td.id { font-family: var(--mono); color: var(--accent-text); }
+  .note { font-size: 12px; color: var(--text-muted); margin-top: 10px; line-height: 1.5; }
+</style>
+</head>
+<body>
+<div class="page">
+  <h1>Patronus · typography</h1>
+  <p class="lead">Layer 3. Three directions, rendered against real Patronus output in the dark palette. The FSE reads answers and scans data (serials, case numbers, distances, confidence), so a strong monospace for machine values is non-negotiable in all three. Judge in context, then we lock one.</p>
+
+  <!-- OPTION A -->
+  <section class="opt sys">
+    <header><span class="n">A · System-native</span><span class="stk">SF Pro / SF Mono · 0 KB, 0 load</span></header>
+    <div class="cols">
+      <div>
+        <p class="colh">Scale · minor third (1.2)</p>
+        <div class="ladder">
+          <div><span class="meta">28 / 600</span><span class="l-display">Aa Diagnose</span></div>
+          <div><span class="meta">22 / 600</span><span class="l-h1">An Aspen won't boot</span></div>
+          <div><span class="meta">18 / 600</span><span class="l-h2">Related cases</span></div>
+          <div><span class="meta">15 / 400</span><span class="l-body">Body — the FSE reads a fix and acts.</span></div>
+          <div><span class="meta">13 / 400</span><span class="l-small">Small — captions, meta.</span></div>
+          <div><span class="meta">11 / up</span><span class="l-micro">Label · operator</span></div>
+          <div><span class="meta">13.5 mono</span><span class="l-mono">SN613 · 00003398 · 0.312</span></div>
+        </div>
+      </div>
+      <div>
+        <p class="colh">In context</p>
+        <div class="answer">
+          <div class="who">Patronus</div>
+          <p class="prose">Power is alive but there's no display after the CMOS swap, which points at the <span class="ent">SBC board</span> rather than the touchscreen. On boot, check the SSD activity LED on serial <span class="ser">SN613</span>; if it's dark, reseat the board before ordering a replacement. <span class="cite">(Case 00003398)</span></p>
+          <div class="chips"><span class="chip">2 related cases</span><span class="chip ok">high confidence</span></div>
+        </div>
+        <table>
+          <thead><tr><th>Case</th><th>Instrument</th><th>Serial</th><th class="num">Distance</th></tr></thead>
+          <tbody>
+            <tr><td class="id">00003398</td><td>Arbor Aspen</td><td class="num">613</td><td class="num">0.312</td></tr>
+            <tr><td class="id">00003401</td><td>Arbor Aspen</td><td class="num">590</td><td class="num">0.418</td></tr>
+            <tr><td class="id">00002977</td><td>Arbor Ginkgo</td><td class="num">1024</td><td class="num">0.451</td></tr>
+          </tbody>
+        </table>
+        <p class="note">Native, instant, no license. Cost: it looks like every other Mac app — little brand identity, and SF's numerals are less distinctive for data-heavy scanning.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- OPTION B -->
+  <section class="opt plex">
+    <header><span class="n">B · IBM Plex superfamily</span><span class="rec">Approved</span><span class="stk">Plex Sans + Plex Mono · ~2 weights, self-hosted</span></header>
+    <div class="cols">
+      <div>
+        <p class="colh">Scale · minor third (1.2)</p>
+        <div class="ladder">
+          <div><span class="meta">28 / 600</span><span class="l-display">Aa Diagnose</span></div>
+          <div><span class="meta">22 / 600</span><span class="l-h1">An Aspen won't boot</span></div>
+          <div><span class="meta">18 / 600</span><span class="l-h2">Related cases</span></div>
+          <div><span class="meta">15 / 400</span><span class="l-body">Body — the FSE reads a fix and acts.</span></div>
+          <div><span class="meta">13 / 400</span><span class="l-small">Small — captions, meta.</span></div>
+          <div><span class="meta">11 / up</span><span class="l-micro">Label · operator</span></div>
+          <div><span class="meta">13.5 mono</span><span class="l-mono">SN613 · 00003398 · 0.312</span></div>
+        </div>
+      </div>
+      <div>
+        <p class="colh">In context</p>
+        <div class="answer">
+          <div class="who">Patronus</div>
+          <p class="prose">Power is alive but there's no display after the CMOS swap, which points at the <span class="ent">SBC board</span> rather than the touchscreen. On boot, check the SSD activity LED on serial <span class="ser">SN613</span>; if it's dark, reseat the board before ordering a replacement. <span class="cite">(Case 00003398)</span></p>
+          <div class="chips"><span class="chip">2 related cases</span><span class="chip ok">high confidence</span></div>
+        </div>
+        <table>
+          <thead><tr><th>Case</th><th>Instrument</th><th>Serial</th><th class="num">Distance</th></tr></thead>
+          <tbody>
+            <tr><td class="id">00003398</td><td>Arbor Aspen</td><td class="num">613</td><td class="num">0.312</td></tr>
+            <tr><td class="id">00003401</td><td>Arbor Aspen</td><td class="num">590</td><td class="num">0.418</td></tr>
+            <tr><td class="id">00002977</td><td>Arbor Ginkgo</td><td class="num">1024</td><td class="num">0.451</td></tr>
+          </tbody>
+        </table>
+        <p class="note">One coherent engineering-heritage superfamily: Sans and Mono are designed together, so machine values (serials, IDs, distances) sit natively beside prose. Technical but warm — the "precise robo-butler" voice. Free, self-hostable, avoids the Inter default.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- OPTION C -->
+  <section class="opt serif">
+    <header><span class="n">C · Plex + serif answer voice</span><span class="stk">Newsreader (answers) + Plex Sans/Mono (UI/data)</span></header>
+    <div class="cols">
+      <div>
+        <p class="colh">Scale · same, serif for prose only</p>
+        <div class="ladder">
+          <div><span class="meta">28 / 600</span><span class="l-h1" style="font-family:var(--serif);font-weight:500">Aa Diagnose</span></div>
+          <div><span class="meta">answer</span><span class="l-body" style="font-family:var(--serif);font-size:16px">A human, considered voice.</span></div>
+          <div><span class="meta">15 / 400</span><span class="l-body">UI &amp; controls stay Plex Sans.</span></div>
+          <div><span class="meta">13.5 mono</span><span class="l-mono">SN613 · 00003398 · 0.312</span></div>
+        </div>
+        <p class="note">Contrast-axis pairing (serif + sans), the legitimate kind. The serif is scoped to Patronus's answer prose only, to lean into the butler's human voice; every control, label, table, and machine value stays Plex Sans/Mono.</p>
+      </div>
+      <div>
+        <p class="colh">In context</p>
+        <div class="answer">
+          <div class="who">Patronus</div>
+          <p class="prose isserif">Power is alive but there's no display after the CMOS swap, which points at the <span class="ent">SBC board</span> rather than the touchscreen. On boot, check the SSD activity LED on serial <span class="ser">SN613</span>; if it's dark, reseat the board before ordering a replacement. <span class="cite">(Case 00003398)</span></p>
+          <div class="chips"><span class="chip">2 related cases</span><span class="chip ok">high confidence</span></div>
+        </div>
+        <table>
+          <thead><tr><th>Case</th><th>Instrument</th><th>Serial</th><th class="num">Distance</th></tr></thead>
+          <tbody>
+            <tr><td class="id">00003398</td><td>Arbor Aspen</td><td class="num">613</td><td class="num">0.312</td></tr>
+            <tr><td class="id">00003401</td><td>Arbor Aspen</td><td class="num">590</td><td class="num">0.418</td></tr>
+            <tr><td class="id">00002977</td><td>Arbor Ginkgo</td><td class="num">1024</td><td class="num">0.451</td></tr>
+          </tbody>
+        </table>
+        <p class="note">Warmest, most distinctive. Risk: a serif in a diagnostic field tool can read as editorial rather than instrument-grade, and it's a third family to load. Strongest if the butler's *voice* is the product's signature.</p>
+      </div>
+    </div>
+  </section>
+</div>
+</body>
+</html>

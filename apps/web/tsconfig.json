@@ -1,0 +1,26 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "useDefineForClassFields": true,
+    "lib": ["DOM", "DOM.Iterable", "ES2022"],
+    "allowJs": false,
+    "skipLibCheck": true,
+    "esModuleInterop": true,
+    "allowSyntheticDefaultImports": true,
+    "strict": true,
+    "forceConsistentCasingInFileNames": true,
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "noEmit": true,
+    // Lets a source file import "./x.ts" WITH the extension. Needed because userGuideContent.ts is
+    // imported two ways: by Vite (bundler), and directly by Node's native type stripping in
+    // scripts/build-userguide.mjs. Node's ESM resolver requires the extension; tsc rejects it without
+    // this flag. Legal only alongside noEmit, which is already how this project typechecks.
+    "allowImportingTsExtensions": true,
+    "jsx": "react-jsx"
+  },
+  "include": ["src"],
+  "references": []
+}

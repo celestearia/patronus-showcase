@@ -1,0 +1,520 @@
+[
+ {
+  "id": "15-pin-serial-cable",
+  "name": "15-pin Serial Cable",
+  "aliases": [
+   "15-pin serial cable"
+  ]
+ },
+ {
+  "id": "air-bag",
+  "name": "Air Bag",
+  "aliases": [
+   "air bag"
+  ]
+ },
+ {
+  "id": "backup-power-supply",
+  "name": "Backup Power Supply",
+  "aliases": [
+   "backup power supply"
+  ]
+ },
+ {
+  "id": "barcode-reader",
+  "name": "Barcode Reader",
+  "aliases": [
+   "barcode reader"
+  ]
+ },
+ {
+  "id": "barcode-reader-assembly",
+  "name": "Barcode Reader Assembly",
+  "aliases": [
+   "barcode reader assembly"
+  ]
+ },
+ {
+  "id": "cable-jack",
+  "name": "Cable Jack",
+  "aliases": [
+   "cable jack"
+  ]
+ },
+ {
+  "id": "calibration-port",
+  "name": "Calibration Port",
+  "aliases": [
+   "calibration port"
+  ]
+ },
+ {
+  "id": "cannula",
+  "name": "Cannula",
+  "aliases": [
+   "cannula"
+  ]
+ },
+ {
+  "id": "cl-1-1-processing-assembly",
+  "name": "CL-1.1 Processing Assembly",
+  "aliases": [
+   "cl-1.1 processing assembly"
+  ]
+ },
+ {
+  "id": "cl-2",
+  "name": "CL-2",
+  "aliases": [
+   "cl-2"
+  ]
+ },
+ {
+  "id": "cl-2-flow-processing-assembly",
+  "name": "CL-2 Flow Processing Assembly",
+  "aliases": [
+   "cl-2 flow processing assembly"
+  ]
+ },
+ {
+  "id": "cl-2-processing-assembly",
+  "name": "CL-2 Processing Assembly",
+  "aliases": [
+   "cl-2 processing assembly"
+  ]
+ },
+ {
+  "id": "cl-2-processing-chamber",
+  "name": "CL-2 Processing Chamber",
+  "aliases": [
+   "cl-2 processing chamber"
+  ]
+ },
+ {
+  "id": "cmos-battery",
+  "name": "CMOS Battery",
+  "aliases": [
+   "cmos battery",
+   "cmos"
+  ]
+ },
+ {
+  "id": "collection-bag",
+  "name": "Collection Bag",
+  "aliases": [
+   "collection bag"
+  ]
+ },
+ {
+  "id": "connector",
+  "name": "Connector",
+  "aliases": [
+   "connector"
+  ]
+ },
+ {
+  "id": "connectors",
+  "name": "Connectors",
+  "aliases": [
+   "connectors"
+  ]
+ },
+ {
+  "id": "cover-panel",
+  "name": "Cover Panel",
+  "aliases": [
+   "cover panel"
+  ]
+ },
+ {
+  "id": "current-sensor",
+  "name": "Current Sensor",
+  "aliases": [
+   "current sensor"
+  ]
+ },
+ {
+  "id": "daq-board",
+  "name": "DAQ Board",
+  "aliases": [
+   "daq board",
+   "daq"
+  ]
+ },
+ {
+  "id": "daq-board-connector",
+  "name": "DAQ Board Connector",
+  "aliases": [
+   "daq board connector"
+  ]
+ },
+ {
+  "id": "electrical-connection",
+  "name": "Electrical Connection",
+  "aliases": [
+   "electrical connection"
+  ]
+ },
+ {
+  "id": "electrical-connections",
+  "name": "Electrical Connections",
+  "aliases": [
+   "electrical connections"
+  ]
+ },
+ {
+  "id": "electroporation-buffer-bag",
+  "name": "Electroporation Buffer Bag",
+  "aliases": [
+   "electroporation buffer bag"
+  ]
+ },
+ {
+  "id": "eli70-ipc-board",
+  "name": "ELI70-IPC Board",
+  "aliases": [
+   "eli70-ipc board"
+  ]
+ },
+ {
+  "id": "ep-processing-chamber",
+  "name": "EP Processing Chamber",
+  "aliases": [
+   "ep processing chamber"
+  ]
+ },
+ {
+  "id": "flow-pack",
+  "name": "Flow Pack",
+  "aliases": [
+   "flow pack"
+  ]
+ },
+ {
+  "id": "flow-processing-assembly",
+  "name": "Flow Processing Assembly",
+  "aliases": [
+   "flow processing assembly"
+  ]
+ },
+ {
+  "id": "front-panel",
+  "name": "Front Panel",
+  "aliases": [
+   "front panel"
+  ]
+ },
+ {
+  "id": "front-panel-mounting-plate",
+  "name": "Front Panel Mounting Plate",
+  "aliases": [
+   "front panel mounting plate"
+  ]
+ },
+ {
+  "id": "hall-effect-sensor",
+  "name": "Hall Effect Sensor",
+  "aliases": [
+   "hall effect sensor"
+  ]
+ },
+ {
+  "id": "hv-control-board",
+  "name": "HV Control Board",
+  "aliases": [
+   "hv control board",
+   "hv board"
+  ]
+ },
+ {
+  "id": "led-board",
+  "name": "LED Board",
+  "aliases": [
+   "led board"
+  ]
+ },
+ {
+  "id": "main-output-wires",
+  "name": "Main Output Wires",
+  "aliases": [
+   "main output wires"
+  ]
+ },
+ {
+  "id": "microswitch",
+  "name": "Microswitch",
+  "aliases": [
+   "microswitch"
+  ]
+ },
+ {
+  "id": "oc-adapter",
+  "name": "OC Adapter",
+  "aliases": [
+   "oc adapter"
+  ]
+ },
+ {
+  "id": "oc-adapter-assembly",
+  "name": "OC Adapter Assembly",
+  "aliases": [
+   "oc adapter assembly"
+  ]
+ },
+ {
+  "id": "oc-processing-assembly",
+  "name": "OC Processing Assembly",
+  "aliases": [
+   "oc processing assembly"
+  ]
+ },
+ {
+  "id": "pa-door",
+  "name": "PA Door",
+  "aliases": [
+   "pa door"
+  ]
+ },
+ {
+  "id": "pa-door-assembly",
+  "name": "PA Door Assembly",
+  "aliases": [
+   "pa door assembly"
+  ]
+ },
+ {
+  "id": "pinch-valve",
+  "name": "Pinch Valve",
+  "aliases": [
+   "pinch valve"
+  ]
+ },
+ {
+  "id": "power-button",
+  "name": "Power Button",
+  "aliases": [
+   "power button"
+  ]
+ },
+ {
+  "id": "power-cable",
+  "name": "Power Cable",
+  "aliases": [
+   "power cable"
+  ]
+ },
+ {
+  "id": "power-module",
+  "name": "Power Module",
+  "aliases": [
+   "power module"
+  ]
+ },
+ {
+  "id": "power-supply",
+  "name": "Power Supply",
+  "aliases": [
+   "power supply"
+  ]
+ },
+ {
+  "id": "priming-station",
+  "name": "Priming Station",
+  "aliases": [
+   "priming station"
+  ]
+ },
+ {
+  "id": "processing-assembly",
+  "name": "Processing Assembly",
+  "aliases": [
+   "processing assembly"
+  ]
+ },
+ {
+  "id": "processing-assembly-insertion-area",
+  "name": "Processing Assembly Insertion Area",
+  "aliases": [
+   "processing assembly insertion area"
+  ]
+ },
+ {
+  "id": "pump-arm",
+  "name": "Pump Arm",
+  "aliases": [
+   "pump arm"
+  ]
+ },
+ {
+  "id": "pump-assembly",
+  "name": "Pump Assembly",
+  "aliases": [
+   "pump assembly",
+   "pump"
+  ]
+ },
+ {
+  "id": "pump-head",
+  "name": "Pump Head",
+  "aliases": [
+   "pump head"
+  ]
+ },
+ {
+  "id": "pump-key",
+  "name": "Pump Key",
+  "aliases": [
+   "pump key"
+  ]
+ },
+ {
+  "id": "pump-key-cables",
+  "name": "Pump Key Cables",
+  "aliases": [
+   "pump key cables"
+  ]
+ },
+ {
+  "id": "pump-key-microswitch",
+  "name": "Pump Key Microswitch",
+  "aliases": [
+   "pump key microswitch"
+  ]
+ },
+ {
+  "id": "relay",
+  "name": "Relay",
+  "aliases": [
+   "relay"
+  ]
+ },
+ {
+  "id": "rgb-led-module-board",
+  "name": "RGB LED Module Board",
+  "aliases": [
+   "rgb led module board"
+  ]
+ },
+ {
+  "id": "sbc-board",
+  "name": "SBC Board",
+  "aliases": [
+   "sbc board",
+   "sbc"
+  ]
+ },
+ {
+  "id": "sbc-fan-cover",
+  "name": "SBC Fan Cover",
+  "aliases": [
+   "sbc fan cover"
+  ]
+ },
+ {
+  "id": "screw-terminal",
+  "name": "Screw Terminal",
+  "aliases": [
+   "screw terminal"
+  ]
+ },
+ {
+  "id": "selector-lever",
+  "name": "Selector Lever",
+  "aliases": [
+   "selector lever"
+  ]
+ },
+ {
+  "id": "selector-shaft",
+  "name": "Selector Shaft",
+  "aliases": [
+   "selector shaft"
+  ]
+ },
+ {
+  "id": "static-processing-assembly",
+  "name": "Static Processing Assembly",
+  "aliases": [
+   "static processing assembly"
+  ]
+ },
+ {
+  "id": "system-board-2",
+  "name": "System Board 2",
+  "aliases": [
+   "system board 2"
+  ]
+ },
+ {
+  "id": "test-module",
+  "name": "Test Module",
+  "aliases": [
+   "test module"
+  ]
+ },
+ {
+  "id": "tm-1-test-module",
+  "name": "TM-1 Test Module",
+  "aliases": [
+   "tm-1 test module",
+   "tm-1"
+  ]
+ },
+ {
+  "id": "tm-2",
+  "name": "TM-2",
+  "aliases": [
+   "tm-2"
+  ]
+ },
+ {
+  "id": "tm-2-module",
+  "name": "TM-2 Module",
+  "aliases": [
+   "tm-2 module"
+  ]
+ },
+ {
+  "id": "tm-2-test-module",
+  "name": "TM-2 Test Module",
+  "aliases": [
+   "tm-2 test module"
+  ]
+ },
+ {
+  "id": "tm-2-test-training-module",
+  "name": "TM-2 Test/Training Module",
+  "aliases": [
+   "tm-2 test/training module"
+  ]
+ },
+ {
+  "id": "ups",
+  "name": "UPS",
+  "aliases": [
+   "uninterruptible power supply",
+   "ups"
+  ]
+ },
+ {
+  "id": "vaccine-port",
+  "name": "Vaccine Port",
+  "aliases": [
+   "vaccine port"
+  ]
+ },
+ {
+  "id": "vined-processing-chamber",
+  "name": "VINED Processing Chamber",
+  "aliases": [
+   "vined processing chamber"
+  ]
+ },
+ {
+  "id": "wire-assembly",
+  "name": "Wire Assembly",
+  "aliases": [
+   "wire assembly"
+  ]
+ }
+]

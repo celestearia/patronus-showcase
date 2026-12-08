@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Patronus · spacing & layout specimen</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: oklch(0.150 0.010 260); --surface: oklch(0.185 0.013 260);
+    --surface-raised: oklch(0.225 0.015 260); --overlay: oklch(0.255 0.016 260);
+    --border: oklch(0.320 0.017 260); --text: oklch(0.950 0.006 260);
+    --text-strong: oklch(0.980 0.006 250); --text-muted: oklch(0.700 0.014 260);
+    --accent: oklch(0.640 0.140 245); --accent-text: oklch(0.780 0.110 235);
+    --accent-fg: oklch(0.160 0.030 260); --info: oklch(0.800 0.110 216);
+    --font-sans: "IBM Plex Sans", -apple-system, "Segoe UI", Roboto, sans-serif;
+    --font-mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+
+    /* ── LAYER 5 primitives under review ── */
+    --sp-1: 2px; --sp-2: 4px; --sp-3: 8px; --sp-4: 12px; --sp-5: 16px;
+    --sp-6: 20px; --sp-7: 24px; --sp-8: 32px; --sp-9: 40px; --sp-10: 48px; --sp-12: 64px;
+    --radius-xs: 6px; --radius-sm: 8px; --radius-md: 10px; --radius-lg: 12px;
+    --radius-xl: 14px; --radius-pill: 999px;
+    --hairline: 1px;
+    --z-panel: 1; --z-chat: 2; --z-sticky: 100; --z-dropdown: 200;
+    --z-overlay: 300; --z-modal: 400; --z-toast: 500; --z-tooltip: 600;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--font-sans);
+    font-size: 15px; line-height: 1.55; -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+  .page { max-width: 1120px; margin: 0 auto; padding: 30px 24px 72px; }
+  h1 { font-size: 28px; font-weight: 600; letter-spacing: -0.02em; color: var(--text-strong);
+    margin: 0 0 4px; text-wrap: balance; }
+  .lead { color: var(--text-muted); font-size: 13px; margin: 0 0 30px; max-width: 72ch; text-wrap: pretty; }
+
+  section { margin-bottom: 34px; }
+  .scrollx { overflow-x: auto; }
+  .sh { display: flex; align-items: baseline; gap: 10px; margin: 0 0 16px; padding-bottom: 8px;
+    border-bottom: 1px solid var(--border); }
+  .sh h2 { font-size: 18px; font-weight: 600; color: var(--text-strong); margin: 0; letter-spacing: -0.01em;
+    text-wrap: balance; }
+  .sh .n { font-family: var(--font-mono); font-size: 11px; color: var(--text-muted); }
+  .sh .why { margin-left: auto; font-size: 12px; color: var(--text-muted); }
+
+  /* spacing bars */
+  .sprow { display: grid; grid-template-columns: 76px 52px 1fr; align-items: center; gap: 14px;
+    padding: 3px 0; }
+  .sprow code { font-family: var(--font-mono); font-size: 12px; color: var(--accent-text); }
+  .sprow .px { font-family: var(--font-mono); font-size: 11px; color: var(--text-muted); text-align: right; }
+  .sprow .bar { height: 14px; border-radius: 3px; background: var(--accent); }
+
+  /* radii */
+  .radii { display: flex; flex-wrap: wrap; gap: 16px; }
+  .radii figure { margin: 0; text-align: center; }
+  .radii .box { width: 84px; height: 60px; background: var(--surface-raised); border: 1px solid var(--border); }
+  .radii figcaption { font-family: var(--font-mono); font-size: 11px; color: var(--text-muted); margin-top: 7px; }
+  .radii figcaption b { color: var(--text); display: block; font-family: var(--font-sans); font-weight: 500; font-size: 12px; }
+
+  /* density */
+  .dens { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  @media (max-width: 720px) { .dens { grid-template-columns: 1fr; } }
+  .dcol > .t { font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-muted);
+    font-weight: 600; margin-bottom: 9px; }
+  .dcard { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg);
+    overflow: hidden; }
+  /* comfortable = Chat; dense = Admin */
+  /* 20% tighter than the first pass; component padding on a 2px sub-grid */
+  .comfortable { --pad-card: 16px; --pad-row: 10px; --gap-stack: 10px; --fs: 15px; }
+  .dense       { --pad-card: 10px; --pad-row: 6px;  --gap-stack: 6px;  --fs: 14px; }
+  .dcard .hd { padding: var(--pad-card); font-size: var(--fs); font-weight: 600; color: var(--text-strong);
+    border-bottom: 1px solid var(--border); }
+  .drow { display: flex; justify-content: space-between; padding: var(--pad-row) var(--pad-card);
+    font-size: var(--fs); border-bottom: 1px solid color-mix(in oklch, var(--border) 55%, transparent); }
+  .drow:last-child { border-bottom: 0; }
+  .drow .m { font-family: var(--font-mono); font-size: 12.5px; color: var(--accent-text); }
+
+  /* elevation ramp */
+  .elev { display: flex; gap: 14px; flex-wrap: wrap; }
+  .elev .e { flex: 1; min-width: 150px; border: 1px solid var(--border); border-radius: var(--radius-lg);
+    padding: 16px 14px; font-size: 12px; }
+  .elev .e code { font-family: var(--font-mono); font-size: 11px; color: var(--text-muted); display: block; margin-top: 4px; }
+  .e1 { background: var(--bg); } .e2 { background: var(--surface); }
+  .e3 { background: var(--surface-raised); } .e4 { background: var(--overlay); box-shadow: 0 8px 24px -12px rgba(0,0,0,.6); }
+  .focusdemo { margin-top: 14px; display: flex; gap: 14px; align-items: center; font-size: 12px; color: var(--text-muted); }
+  .focusdemo .btn { background: var(--accent); color: var(--accent-fg); border: 0; border-radius: var(--radius-sm);
+    padding: 8px 14px; font: inherit; font-weight: 600; font-size: 13px;
+    outline: 2px solid var(--accent-text); outline-offset: 2px; }
+
+  /* z ladder */
+  .zwrap { position: relative; height: 150px; }
+  .zwrap .z { position: absolute; border: 1px solid var(--border); border-radius: var(--radius-md);
+    padding: 8px 12px; font-size: 12px; background: var(--surface); box-shadow: 0 6px 18px -10px rgba(0,0,0,.55); }
+  .zwrap .z code { font-family: var(--font-mono); font-size: 10.5px; color: var(--text-muted); margin-left: 8px; }
+
+  /* layout diagram */
+  .stagebox { display: grid; grid-template-columns: 65fr 35fr; gap: 16px; height: 150px; }
+  .stagebox .b { border: 1px solid var(--border); border-radius: var(--radius-xl); padding: 14px;
+    display: flex; flex-direction: column; }
+  .stagebox .chat { background: var(--surface); }
+  .stagebox .panel { background: var(--surface-raised); }
+  .stagebox .b .lab { font-weight: 600; color: var(--text-strong); font-size: 13px; }
+  .stagebox .b .pct { margin-top: auto; font-family: var(--font-mono); font-size: 22px; color: var(--accent-text); }
+  .stagebox .b .sub { font-size: 11.5px; color: var(--text-muted); }
+  .laynote { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 0 32px; margin-top: 16px; }
+  .laynote .c { padding: 10px 0; border-top: 1px solid var(--border); font-size: 12px; line-height: 1.5; }
+  .laynote .c b { color: var(--text-strong); font-weight: 600; font-size: 12.5px; }
+  .laynote .c code { font-family: var(--font-mono); color: var(--accent-text); font-size: 11.5px; }
+</style>
+</head>
+<body>
+<div class="page">
+  <h1>Patronus · spacing &amp; layout</h1>
+  <p class="lead">Layer 5 proposal, the last token layer. A 4px-based spacing scale, radii, hairline elevation, a semantic z-index ladder, and the layout grid at two densities. Everything Layer 6 (components) builds from. Rendered in the real palette and type.</p>
+
+  <section>
+    <div class="sh"><h2>Spacing scale</h2><span class="n">--sp-*</span><span class="why">4px base · geometric, not linear, so layouts have rhythm</span></div>
+    <div class="spr">
+      <div class="sprow"><code>--sp-1</code><span class="px">2</span><div class="bar" style="width:2px"></div></div>
+      <div class="sprow"><code>--sp-2</code><span class="px">4</span><div class="bar" style="width:4px"></div></div>
+      <div class="sprow"><code>--sp-3</code><span class="px">8</span><div class="bar" style="width:8px"></div></div>
+      <div class="sprow"><code>--sp-4</code><span class="px">12</span><div class="bar" style="width:12px"></div></div>
+      <div class="sprow"><code>--sp-5</code><span class="px">16</span><div class="bar" style="width:16px"></div></div>
+      <div class="sprow"><code>--sp-6</code><span class="px">20</span><div class="bar" style="width:20px"></div></div>
+      <div class="sprow"><code>--sp-7</code><span class="px">24</span><div class="bar" style="width:24px"></div></div>
+      <div class="sprow"><code>--sp-8</code><span class="px">32</span><div class="bar" style="width:32px"></div></div>
+      <div class="sprow"><code>--sp-9</code><span class="px">40</span><div class="bar" style="width:40px"></div></div>
+      <div class="sprow"><code>--sp-10</code><span class="px">48</span><div class="bar" style="width:48px"></div></div>
+      <div class="sprow"><code>--sp-12</code><span class="px">64</span><div class="bar" style="width:64px"></div></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sh"><h2>Radii</h2><span class="n">--radius-*</span><span class="why">matches the prototypes: chips → controls → cards → panels</span></div>
+    <div class="radii">
+      <figure><div class="box" style="border-radius:var(--radius-xs)"></div><figcaption><b>xs</b>6px · small chips</figcaption></figure>
+      <figure><div class="box" style="border-radius:var(--radius-sm)"></div><figcaption><b>sm</b>8px · buttons, inputs</figcaption></figure>
+      <figure><div class="box" style="border-radius:var(--radius-md)"></div><figcaption><b>md</b>10px · list / offer cards</figcaption></figure>
+      <figure><div class="box" style="border-radius:var(--radius-lg)"></div><figcaption><b>lg</b>12px · cards</figcaption></figure>
+      <figure><div class="box" style="border-radius:var(--radius-xl)"></div><figcaption><b>xl</b>14px · panels, stage</figcaption></figure>
+      <figure><div class="box" style="border-radius:var(--radius-pill);width:60px"></div><figcaption><b>pill</b>999px · chips, toggles</figcaption></figure>
+    </div>
+  </section>
+
+  <section>
+    <div class="sh"><h2>Density: one scale, two rooms</h2><span class="n">[data-density]</span><span class="why">Layer 1 promised this; here are the values</span></div>
+    <div class="dens">
+      <div class="dcol"><div class="t">Chat · comfortable</div>
+        <div class="dcard comfortable">
+          <div class="hd">Related cases</div>
+          <div class="drow"><span>No display after CMOS swap</span><span class="m">00003398</span></div>
+          <div class="drow"><span>Pressure sensor drift</span><span class="m">00003401</span></div>
+          <div class="drow"><span>Firmware no-boot</span><span class="m">00002977</span></div>
+        </div>
+      </div>
+      <div class="dcol"><div class="t">Admin · dense</div>
+        <div class="dcard dense">
+          <div class="hd">Ingest sources</div>
+          <div class="drow"><span>Salesforce</span><span class="m">10 cases</span></div>
+          <div class="drow"><span>Documents</span><span class="m">pending</span></div>
+          <div class="drow"><span>Email</span><span class="m">off</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sh"><h2>Elevation &amp; hairlines</h2><span class="n">1px + bg lift</span><span class="why">from Layer 1: shadows sparingly, mostly light mode</span></div>
+    <div class="elev">
+      <div class="e e1">canvas<code>--bg</code></div>
+      <div class="e e2">surface<code>--surface</code></div>
+      <div class="e e3">raised<code>--surface-raised</code></div>
+      <div class="e e4">overlay<code>--overlay + shadow</code></div>
+    </div>
+    <div class="focusdemo"><button class="btn">Focused control</button> focus ring: <code style="font-family:var(--font-mono);color:var(--accent-text)">2px --accent-text, 2px offset</code></div>
+  </section>
+
+  <section>
+    <div class="sh"><h2>Z-index ladder</h2><span class="n">--z-*</span><span class="why">semantic names, never 999/9999</span></div>
+    <div class="scrollx"><div class="zwrap" style="min-width:440px">
+      <div class="z" style="left:0;   top:96px; z-index:1">docked panel <code>--z-panel · 1</code></div>
+      <div class="z" style="left:44px;top:78px; z-index:2">chat (docks over) <code>--z-chat · 2</code></div>
+      <div class="z" style="left:88px;top:60px; z-index:3">sticky header <code>--z-sticky · 100</code></div>
+      <div class="z" style="left:132px;top:42px;z-index:4">dropdown <code>--z-dropdown · 200</code></div>
+      <div class="z" style="left:176px;top:24px;z-index:5">overlay / modal <code>--z-overlay/modal · 300/400</code></div>
+      <div class="z" style="left:220px;top:6px; z-index:6">toast · tooltip <code>--z-toast/tooltip · 500/600</code></div>
+    </div></div>
+  </section>
+
+  <section>
+    <div class="sh"><h2>Layout grid</h2><span class="n">65 : 35</span><span class="why">locked in Layer 4: chat dominant, panel a supporting aside</span></div>
+    <div class="stagebox">
+      <div class="b chat"><span class="lab">Chat · main screen</span><span class="pct">65%</span><span class="sub">answers, composer · comfortable density · measure 65–75ch</span></div>
+      <div class="b panel"><span class="lab">Panel · aside</span><span class="pct">35%</span><span class="sub">additional, supporting context · never exceeds 35%</span></div>
+    </div>
+    <div class="laynote">
+      <div class="c"><b>Screen gutter</b><br>comfortable <code>24px</code> · dense <code>16px</code></div>
+      <div class="c"><b>Content max-width</b><br>Chat stage <code>1120px</code> · Admin tables <code>1440px</code></div>
+      <div class="c"><b>Disclosure gap</b><br><code>16px</code> between chat &amp; panel</div>
+      <div class="c"><b>Responsive</b><br>≥<code>1360px</code> allows chat + secondary surfaces; <code>768–1359px</code> keeps side reveal beside chat with one secondary surface active; phones use one full-screen sheet. Touch targets ≥<code>44px</code> on coarse pointers.</div>
+    </div>
+  </section>
+</div>
+</body>
+</html>

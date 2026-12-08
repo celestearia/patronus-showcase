@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Patronus · palette preview (anchor-grounded)</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.55 system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    background: #0b0d12; color: #e6e9ef; }
+  .page { max-width: 1440px; margin: 0 auto; padding: 28px 20px 64px; }
+  .page > h1 { font-size: 22px; margin: 0 0 2px; letter-spacing: -.01em; }
+  .page > p.lead { color: #8a93a3; margin: 0 0 20px; font-size: 13px; max-width: 90ch; }
+
+  /* anchor lineage strip */
+  .lineage { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 26px; padding: 14px;
+    background: #10131a; border: 1px solid #20242e; border-radius: 12px; }
+  .lineage .src { display: flex; align-items: center; gap: 9px; font-size: 12px; color: #aeb6c4; }
+  .lineage .sw { width: 34px; height: 34px; border-radius: 8px; border: 1px solid rgba(255,255,255,.12); }
+  .lineage code { font-family: ui-monospace, Menlo, monospace; font-size: 11px; color: #7c8595; }
+  .lineage .role { display:block; color:#e6e9ef; font-weight:600; }
+
+  .grid { display: grid; gap: 20px; grid-template-columns: 1fr; }
+  @media (min-width: 1000px) { .grid { grid-template-columns: 1fr 1fr; } }
+
+  .theme { border-radius: 14px; padding: 20px; border: 1px solid var(--border);
+    background: var(--bg); color: var(--text); }
+  .theme h2 { font-size: 15px; margin: 0 0 16px; display: flex; align-items: center; gap: 8px; }
+  .theme h2 .tag { font-size: 11px; color: var(--text-muted); border: 1px solid var(--border);
+    padding: 1px 7px; border-radius: 999px; font-weight: 400; }
+  .sec { margin-bottom: 22px; }
+  .sec > .h { font-size: 11px; letter-spacing: .04em; text-transform: uppercase;
+    color: var(--text-muted); margin-bottom: 8px; }
+
+  .ramp { display: flex; flex-direction: column; border: 1px solid var(--border);
+    border-radius: 10px; overflow: hidden; }
+  .ramp .row { padding: 10px 12px; display: flex; justify-content: space-between; font-size: 12px;
+    border-bottom: 1px solid var(--border); }
+  .ramp .row:last-child { border-bottom: 0; }
+  .ramp .row .v { color: var(--text-muted); font-family: ui-monospace, Menlo, monospace; font-size: 11px; }
+  .r-bg { background: var(--bg); } .r-surface { background: var(--surface); }
+  .r-raised { background: var(--surface-raised); } .r-overlay { background: var(--overlay); }
+
+  .txt h3 { font-size: 19px; margin: 0 0 6px; letter-spacing: -.01em; color: var(--text-strong); }
+  .txt p { margin: 0 0 6px; max-width: 62ch; }
+  .txt .muted { color: var(--text-muted); font-size: 13px; }
+
+  .accents { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .acol .lbl { font-size: 12px; color: var(--text-muted); margin-bottom: 6px; }
+  .acol .lbl b { color: var(--text-strong); }
+  .btn { border: 0; border-radius: 8px; padding: 8px 14px; font: inherit; font-weight: 600;
+    font-size: 13px; cursor: default; }
+  .btn.chat { background: var(--accent-chat); color: var(--accent-chat-fg); }
+  .btn.admin { background: var(--accent-admin); color: var(--accent-admin-fg); }
+  .selrow { margin-top: 8px; padding: 7px 10px; border-radius: 8px; font-size: 13px; }
+  .selrow.chat { background: color-mix(in oklch, var(--accent-chat) 16%, transparent);
+    box-shadow: inset 0 0 0 1px color-mix(in oklch, var(--accent-chat) 48%, transparent); }
+  .selrow.admin { background: color-mix(in oklch, var(--accent-admin) 16%, transparent);
+    box-shadow: inset 0 0 0 1px color-mix(in oklch, var(--accent-admin) 48%, transparent); }
+  .link.chat { color: var(--accent-chat-text); } .link.admin { color: var(--accent-admin-text); }
+
+  .states { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip { font-size: 12px; padding: 3px 10px; border-radius: 999px; font-weight: 600; }
+  .chip.danger { background: color-mix(in oklch, var(--danger) 18%, transparent); color: var(--danger);
+    box-shadow: inset 0 0 0 1px color-mix(in oklch, var(--danger) 40%, transparent); }
+  .chip.warn { background: color-mix(in oklch, var(--warn) 20%, transparent); color: var(--warn-text);
+    box-shadow: inset 0 0 0 1px color-mix(in oklch, var(--warn) 42%, transparent); }
+  .chip.ok { background: color-mix(in oklch, var(--ok) 18%, transparent); color: var(--ok);
+    box-shadow: inset 0 0 0 1px color-mix(in oklch, var(--ok) 40%, transparent); }
+  .chip.info { background: color-mix(in oklch, var(--info) 18%, transparent); color: var(--info);
+    box-shadow: inset 0 0 0 1px color-mix(in oklch, var(--info) 40%, transparent); }
+
+  .sample { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 12px; }
+  .card .cap { font-size: 11px; color: var(--text-muted); margin-bottom: 8px; }
+  .bubble { background: var(--surface-raised); border: 1px solid var(--border); border-radius: 10px;
+    padding: 8px 11px; font-size: 13px; }
+  .bubble .ent { color: var(--accent-chat-text); font-weight: 600; }
+  .bubble .pop { color: var(--info); font-weight: 600; }
+  .arow { display: flex; justify-content: space-between; font-size: 12px; padding: 5px 0;
+    border-bottom: 1px solid var(--border); }
+  .arow:last-child { border: 0; }
+  .arow .badge { color: var(--accent-admin-text); font-family: ui-monospace, Menlo, monospace; }
+
+  /* ---- DARK tokens (signature) — navy hue ~260 ---- */
+  .theme-dark {
+    --bg: oklch(0.15 0.010 260); --surface: oklch(0.185 0.013 260);
+    --surface-raised: oklch(0.225 0.015 260); --overlay: oklch(0.255 0.016 260);
+    --border: oklch(0.32 0.017 260); --text: oklch(0.95 0.006 260);
+    --text-strong: oklch(0.98 0.006 250); --text-muted: oklch(0.70 0.014 260);
+    /* Chat = azure (#1082C3 family), lifted for dark legibility */
+    --accent-chat: oklch(0.64 0.140 245); --accent-chat-fg: oklch(0.16 0.03 260);
+    --accent-chat-text: oklch(0.78 0.110 235);
+    /* Admin = cyan-steel ~200, muted chroma so it reads "steel control",
+       distinct from the vivid cyan highlight below */
+    --accent-admin: oklch(0.70 0.085 200); --accent-admin-fg: oklch(0.16 0.02 220);
+    --accent-admin-text: oklch(0.80 0.075 200);
+    --danger: oklch(0.68 0.17 25); --warn: oklch(0.80 0.13 80); --warn-text: oklch(0.80 0.13 80);
+    --ok: oklch(0.74 0.13 150); --info: oklch(0.80 0.110 216); /* cyan pop — bright/airy */
+  }
+  /* ---- LIGHT tokens (field) — pale-blue surfaces (#ECF1F4) ---- */
+  .theme-light {
+    --bg: oklch(0.995 0.003 250); --surface: oklch(0.965 0.008 240);
+    --surface-raised: oklch(0.945 0.012 240); --overlay: oklch(0.925 0.014 240);
+    --border: oklch(0.88 0.013 240); --text: oklch(0.28 0.030 260);
+    --text-strong: oklch(0.27 0.050 262); /* navy #021D66 */ --text-muted: oklch(0.48 0.022 255);
+    --accent-chat: oklch(0.47 0.130 249); --accent-chat-fg: oklch(0.99 0.01 250);
+    --accent-chat-text: oklch(0.45 0.130 250);
+    --accent-admin: oklch(0.52 0.090 205); --accent-admin-fg: oklch(0.99 0.01 205);
+    --accent-admin-text: oklch(0.46 0.090 205);
+    --danger: oklch(0.53 0.20 25); --warn: oklch(0.62 0.14 75); --warn-text: oklch(0.50 0.13 70);
+    --ok: oklch(0.52 0.15 150); --info: oklch(0.50 0.130 235);
+  }
+</style>
+</head>
+<body>
+<div class="page">
+  <h1>Patronus · palette — anchor-grounded</h1>
+  <p class="lead">The Chat surface now derives from its named anchor hues: navy <code>#021D66</code> as the anchor, azure <code>#1082C3</code> as the interactive accent, cyan <code>#54D7F5</code> as the highlight. Admin keeps a cyan-steel operator accent (~200°), held apart from the vivid brand cyan by lower chroma so it reads as "steel control". Light mode borrows [vendor]'s pale-blue surfaces. OKLCH throughout.</p>
+
+  <div class="lineage">
+    <div class="src"><span class="sw" style="background:#021D66"></span><span><span class="role">Navy · anchor</span><code>#021D66 · oklch(.27 .13 263)</code></span></div>
+    <div class="src"><span class="sw" style="background:#1082C3"></span><span><span class="role">Azure · Chat accent</span><code>#1082C3 · oklch(.58 .14 242)</code></span></div>
+    <div class="src"><span class="sw" style="background:#54D7F5"></span><span><span class="role">Cyan · highlight/info</span><code>#54D7F5 · oklch(.82 .12 216)</code></span></div>
+    <div class="src"><span class="sw" style="background:oklch(0.70 0.085 200)"></span><span><span class="role">Cyan-steel · Admin accent</span><code>oklch(.70 .085 200) · operator</code></span></div>
+    <div class="src"><span class="sw" style="background:#ECF1F4"></span><span><span class="role">Pale blue · light surface</span><code>#ECF1F4 · oklch(.96 .01 234)</code></span></div>
+  </div>
+
+  <div class="grid" id="grid"></div>
+</div>
+
+<template id="tpl">
+  <div class="theme">
+    <h2>__NAME__ <span class="tag">__TAGTEXT__</span></h2>
+
+    <div class="sec"><div class="h">Surfaces</div>
+      <div class="ramp">
+        <div class="row r-bg"><span>--bg</span><span class="v">canvas</span></div>
+        <div class="row r-surface"><span>--surface</span><span class="v">cards, sidebars</span></div>
+        <div class="row r-raised"><span>--surface-raised</span><span class="v">opened panel</span></div>
+        <div class="row r-overlay"><span>--overlay</span><span class="v">dialogs, menus</span></div>
+      </div>
+    </div>
+
+    <div class="sec txt"><div class="h">Text &amp; contrast</div>
+      <h3>An Aspen won't boot correctly</h3>
+      <p>Power is alive but there's no display after the CMOS swap, which points at the SBC board rather than the touchscreen. Body copy holds ≥4.5:1 against the surface.</p>
+      <p class="muted">Muted caption — case 00003398 · Sinobay biotech · still legible at ≥4.5:1.</p>
+    </div>
+
+    <div class="sec"><div class="h">Accents — the two surfaces</div>
+      <div class="accents">
+        <div class="acol"><div class="lbl"><b>Chat</b> · azure</div>
+          <button class="btn chat">Ask Patronus</button>
+          <div class="selrow chat">selected case · 00003398</div>
+          <div style="margin-top:8px"><a class="link chat">a linked entity</a></div>
+        </div>
+        <div class="acol"><div class="lbl"><b>Admin</b> · cyan-steel</div>
+          <button class="btn admin">Run ingest</button>
+          <div class="selrow admin">selected source · Salesforce</div>
+          <div style="margin-top:8px"><a class="link admin">a linked control</a></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sec"><div class="h">State vocabulary</div>
+      <div class="states">
+        <span class="chip danger">warranty expired</span>
+        <span class="chip warn">low confidence</span>
+        <span class="chip ok">resolved</span>
+        <span class="chip info">2 related cases</span>
+      </div>
+    </div>
+
+    <div class="sec"><div class="h">In context</div>
+      <div class="sample">
+        <div class="card"><div class="cap">Chat surface</div>
+          <div class="bubble">Check the SBC SSD LED on boot. <span class="ent">SN613</span> · <span class="ent">Case 00003398</span> · <span class="pop">2 related</span></div>
+        </div>
+        <div class="card"><div class="cap">Admin surface (denser)</div>
+          <div class="arow"><span>Salesforce</span><span class="badge">10 cases</span></div>
+          <div class="arow"><span>Documents</span><span class="badge">pending</span></div>
+          <div class="arow"><span>Email</span><span class="badge">off</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</template>
+
+<script>
+  const grid = document.getElementById("grid"), tpl = document.getElementById("tpl").innerHTML;
+  [["theme-dark","Dark","signature"],["theme-light","Light","field"]].forEach(([cls,name,tag]) => {
+    const wrap = document.createElement("div");
+    wrap.className = cls;
+    wrap.innerHTML = tpl.replace("__NAME__", name).replace("__TAGTEXT__", tag);
+    grid.appendChild(wrap);
+  });
+</script>
+</body>
+</html>

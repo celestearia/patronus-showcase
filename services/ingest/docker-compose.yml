@@ -1,0 +1,61 @@
+# Ingest + chat use the HOST Ollama (M2 Max GPU via Metal) over host.docker.internal.
+# The host app already serves bge-m3 + ornith on the GPU; a containerised Ollama on
+# Docker Desktop Mac has no Metal passthrough (CPU-only, slow), so we route to the host.
+# Requires the host Ollama app running (it is, by default). Docker Desktop routes
+# host.docker.internal to the host even for a 127.0.0.1-bound Ollama.
+#
+#   docker compose build
+#   docker compose up chat        # chat test UI -> http://localhost:8899 (GPU-fast)
+#   docker compose run --rm ingest ingest '/threads/case_thread_*.json'
+#   docker compose run --rm ingest ask "An Aspen won't boot?"
+#
+# EMBED_BACKEND=hash skips embeddings entirely (wiring tests only).
+services:
+  ingest:
+    build: .
+    image: patronus-ingest
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - ../../prototype/salesforce_explorer/artifacts:/threads:ro
+      - ../mika_cleaner/artifacts:/docs:ro          # cleaned Markdown docs for `ingest-docs`
+      - ./data:/data
+      # The deployment vocabulary + taxonomy the prompts render from (deployment.py). Read-only; the image
+      # carries only src/. PATRONUS_DEPLOYMENT=local selects the git-ignored *.local.json overlay.
+      - ../../pkg/deployment/data:/pkg/deployment/data:ro
+      - ../../pkg/taxonomy/data:/pkg/taxonomy/data:ro
+    environment:
+      - LANCE_DB=/data/patronus.lance
+      - PATRONUS_PKG_DIR=/pkg
+      - PATRONUS_DEPLOYMENT=${PATRONUS_DEPLOYMENT:-}
+      - OLLAMA_URL=http://host.docker.internal:11434
+      # Must match pkg/config.GoRAGEmbedModel and the Makefile: a mismatch writes the wrong
+      # latent space into the corpus, undetectably (same dimension, no per-row embedder).
+      - EMBED_MODEL=${EMBED_MODEL:-qwen3-embedding:0.6b}
+      - EMBED_BACKEND=${EMBED_BACKEND:-ollama}
+      - GEN_MODEL=${GEN_MODEL:-ornith:latest}
+
+  # Chat test UI over the corpus: `docker compose up chat` -> http://localhost:8899
+  chat:
+    build: .
+    image: patronus-ingest
+    command: ["serve"]
+    ports:
+      - "8899:8899"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - ./data:/data
+      # The deployment vocabulary + taxonomy the prompts render from (deployment.py). Read-only; the image
+      # carries only src/. PATRONUS_DEPLOYMENT=local selects the git-ignored *.local.json overlay.
+      - ../../pkg/deployment/data:/pkg/deployment/data:ro
+      - ../../pkg/taxonomy/data:/pkg/taxonomy/data:ro
+    environment:
+      - LANCE_DB=/data/patronus.lance
+      - PATRONUS_PKG_DIR=/pkg
+      - PATRONUS_DEPLOYMENT=${PATRONUS_DEPLOYMENT:-}
+      - OLLAMA_URL=http://host.docker.internal:11434
+      # Must match pkg/config.GoRAGEmbedModel and the Makefile: a mismatch writes the wrong
+      # latent space into the corpus, undetectably (same dimension, no per-row embedder).
+      - EMBED_MODEL=${EMBED_MODEL:-qwen3-embedding:0.6b}
+      - GEN_MODEL=${GEN_MODEL:-ornith:latest}

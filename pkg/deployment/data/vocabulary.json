@@ -1,0 +1,39 @@
+{
+  "organisation": {
+    "name": "Acme",
+    "possessive": "Acme's",
+    "article": "an"
+  },
+  "engineer_role": {
+    "long": "field service engineer",
+    "long_plural": "field service engineers",
+    "short": "FSE",
+    "short_plural": "FSEs"
+  },
+  "product_family": {
+    "name": "Arbor",
+    "descriptor": "flow-electroporation instruments"
+  },
+  "consumable": {
+    "qualifier": "electroporation",
+    "name": "Processing Assembly",
+    "short": "PA",
+    "also_called": [
+      "cuvette",
+      "cassette"
+    ],
+    "wrong_terms": [
+      "tube",
+      "container"
+    ],
+    "part_code_examples": [
+      "R-50x8",
+      "OC-100"
+    ]
+  },
+  "ticket_system": {
+    "name": "Salesforce",
+    "record_noun": "case",
+    "record_noun_plural": "cases"
+  }
+}

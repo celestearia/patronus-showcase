@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Patronus · app shell prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: oklch(0.150 0.010 260); --surface: oklch(0.185 0.013 260);
+    --surface-raised: oklch(0.225 0.015 260); --overlay: oklch(0.255 0.016 260);
+    --border: oklch(0.320 0.017 260); --text: oklch(0.950 0.006 260);
+    --text-strong: oklch(0.980 0.006 250); --text-muted: oklch(0.700 0.014 260);
+    --accent: oklch(0.640 0.140 245); --accent-text: oklch(0.780 0.110 235); --accent-fg: oklch(0.160 0.030 260);
+    --info: oklch(0.800 0.110 216); --ok: oklch(0.740 0.130 150); --danger: oklch(0.680 0.170 25);
+    --font-sans: "IBM Plex Sans", -apple-system, "Segoe UI", Roboto, sans-serif;
+    --font-mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+    --ease-out: cubic-bezier(0.16, 1, 0.3, 1); --dur-quick: 140ms; --dur-base: 200ms; --dur-panel: 300ms;
+    --radius-sm: 8px; --radius-md: 10px; --radius-lg: 12px; --radius-xl: 16px; --radius-pill: 999px;
+    --glass-blur: 26px; --frame-tint: color-mix(in oklch, var(--bg) 62%, transparent);
+    --glass-edge: color-mix(in oklch, white 14%, transparent);
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body { margin: 0; color: var(--text); font-family: var(--font-sans); font-size: 15px; line-height: 1.55;
+    -webkit-font-smoothing: antialiased; background: var(--bg); overflow: hidden; }
+  :focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; border-radius: 4px; }
+  /* Heroicons (outline, inlined for offline). Size by context. */
+  svg { display: block; }
+  .hamburger svg, .send svg, .icon-btn svg { width: 20px; height: 20px; }
+  .acts button svg { width: 16px; height: 16px; }
+  .arch-toggle .chev { display: inline-flex; } .arch-toggle .chev svg { width: 13px; height: 13px; }
+
+  .canvas { position: fixed; inset: 0; z-index: 0; overflow: hidden;
+    background: radial-gradient(1200px 800px at 16% -5%, oklch(0.28 0.06 263), transparent 60%),
+                radial-gradient(1000px 700px at 100% 40%, oklch(0.26 0.05 216), transparent 60%), var(--bg); }
+  .canvas .blob { position: absolute; border-radius: 50%; filter: blur(80px); }
+  .b1 { width: 500px; height: 500px; left: -60px; top: -90px; background: oklch(0.56 0.14 250); opacity: 0.5; }
+  .b2 { width: 560px; height: 560px; right: -150px; top: 8%; background: oklch(0.64 0.13 216); opacity: 0.4; }
+  .b3 { width: 420px; height: 420px; left: 40%; bottom: -170px; background: oklch(0.52 0.16 285); opacity: 0.4; }
+  .frame { position: relative; z-index: 1; height: 100%; display: flex; flex-direction: column;
+    background: var(--frame-tint);
+    -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(1.6) brightness(1.06);
+    backdrop-filter: blur(var(--glass-blur)) saturate(1.6) brightness(1.06); }
+
+  .top { display: flex; align-items: center; gap: 12px; padding: 12px 20px; flex: none; }
+  .top .brand { font-weight: 600; color: var(--text-strong); letter-spacing: -0.01em; }
+  .top .brand .dot { color: var(--accent-text); }
+
+  /* SHELL — wide screens layer the auxiliary panes UNDER the chat. Opening a pane
+     moves the chat away, revealing a surface that was already tucked beneath it. */
+  .shell { --edge: 20px; --bottom: 16px; --panel-gap: 10px;
+    --hist-space: 40%; --panel-space: max(35%, calc(280px + var(--edge)));
+    --chat-left: var(--edge); --chat-right: var(--edge);
+    flex: 1; position: relative; min-height: 0; padding: 0; }
+  .shell.hist { --chat-left: calc(var(--hist-space) + var(--panel-gap)); }
+  .shell.panel { --chat-right: calc(var(--panel-space) + var(--panel-gap)); }
+  .shell.hist.panel { --hist-space: 30%; --panel-space: 30%;
+    --chat-left: calc(var(--hist-space) + var(--panel-gap));
+    --chat-right: calc(var(--panel-space) + var(--panel-gap)); }
+
+  .col { min-width: 0; overflow: hidden; display: flex; position: absolute; top: 0; bottom: var(--bottom);
+    transition: left var(--dur-panel) var(--ease-out), right var(--dur-panel) var(--ease-out),
+      opacity var(--dur-base) var(--ease-out), transform var(--dur-panel) var(--ease-out); }
+  .chat-col { left: var(--chat-left); right: var(--chat-right); z-index: 3; background: var(--surface);
+    border: 1px solid var(--border); border-radius: var(--radius-xl); padding: 12px;
+    box-shadow: 0 22px 54px -26px rgba(0,0,0,0.6); }
+  .col.hist { left: var(--edge); width: calc(var(--hist-space) - var(--edge)); z-index: 1; opacity: 0; pointer-events: none; transform: translateX(28px); }
+  .col.panel { right: var(--edge); width: calc(var(--panel-space) - var(--edge)); z-index: 1; opacity: 0; pointer-events: none; transform: translateX(-28px); }
+  .shell.hist .col.hist, .shell.panel .col.panel { opacity: 1; pointer-events: auto; transform: translateX(0); }
+  .shell.hist .chat-col { box-shadow: -18px 0 36px -28px rgba(0,0,0,0.7); }
+  .shell.panel .chat-col { box-shadow: 18px 0 36px -28px rgba(0,0,0,0.7); }
+  .shell.hist.panel .chat-col { box-shadow: -18px 0 36px -30px rgba(0,0,0,0.7), 18px 0 36px -30px rgba(0,0,0,0.7); }
+  .pane { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-xl);
+    box-shadow: 0 22px 54px -26px rgba(0,0,0,0.6); display: flex; flex-direction: column; min-height: 0; width: 100%; }
+
+  /* history */
+  .col.hist .pane { min-width: 236px; }
+  .hist-head { display: flex; align-items: center; gap: 8px; padding: 16px 16px 12px; border-bottom: 1px solid var(--border); }
+  .hist-head .t { font-size: 13px; font-weight: 600; color: var(--text-strong); }
+  .hist-head .new { margin-left: auto; }
+  .hist-close { display: none; }
+  .icon-btn { background: transparent; border: 1px solid var(--border); color: var(--text-muted); border-radius: var(--radius-sm);
+    width: 30px; height: 30px; display: grid; place-items: center; cursor: pointer; font-size: 15px; padding: 0;
+    transition: background var(--dur-quick) var(--ease-out), color var(--dur-quick) var(--ease-out); }
+  .icon-btn:hover { background: var(--surface-raised); color: var(--text); }
+  .hist-list { overflow-y: auto; padding: 8px; flex: 1; }
+  .conv { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: var(--radius-md); cursor: pointer;
+    transition: background var(--dur-quick) var(--ease-out); }
+  .conv:hover { background: var(--surface-raised); }
+  .conv.active { background: color-mix(in oklch, var(--accent) 16%, transparent); box-shadow: inset 0 0 0 1px color-mix(in oklch, var(--accent) 34%, transparent); }
+  .conv .cv { flex: 1; min-width: 0; }
+  .conv .cv .ct { font-size: 13px; color: var(--text-strong); font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .conv .cv .cs { font-size: 11.5px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .conv .acts { display: flex; gap: 2px; opacity: 0; transition: opacity var(--dur-quick) var(--ease-out); flex: none; }
+  .conv:hover .acts, .conv:focus-within .acts { opacity: 1; }
+  .acts button { background: transparent; border: 0; color: var(--text-muted); cursor: pointer; width: 26px; height: 26px;
+    border-radius: 6px; font-size: 13px; padding: 0; transition: background var(--dur-quick) var(--ease-out), color var(--dur-quick) var(--ease-out); }
+  .acts button:hover { background: var(--overlay); color: var(--text); }
+  .acts button.del:hover { color: var(--danger); }
+  .hist-arch { border-top: 1px solid var(--border); padding: 8px; }
+  .arch-toggle { width: 100%; background: transparent; border: 0; color: var(--text-muted); font: inherit; font-size: 12px;
+    font-weight: 600; text-align: left; cursor: pointer; padding: 6px 10px; border-radius: 6px; display: flex; align-items: center; gap: 6px; }
+  .arch-toggle:hover { background: var(--surface-raised); color: var(--text); }
+  .arch-toggle .chev { transition: transform var(--dur-quick) var(--ease-out); font-size: 10px; }
+  .hist-arch.open .arch-toggle .chev { transform: rotate(90deg); }
+  .arch-list { display: none; margin-top: 4px; } .hist-arch.open .arch-list { display: block; }
+  .arch-list .conv .ct { color: var(--text-muted); font-weight: 400; }
+
+  /* chat column: [chat-stack | composer]. chat-stack splits vertically for a pinned
+     past conversation (popout). Only this column changes; the side panels never resize. */
+  .chat-col { display: grid; grid-template-rows: 1fr auto; gap: 12px; min-height: 0; }
+  /* centered, capped measure — never full-bleed even when the chat is solo.
+     When a panel narrows the column below the cap, it just fills. */
+  .chat-stack, .composer-bar { width: 100%; max-width: 780px; margin-inline: auto; }
+  .chat-stack { min-height: 0; display: grid; grid-template-rows: 0fr 1fr;
+    transition: grid-template-rows var(--dur-panel) var(--ease-out); }
+  .chat-stack.popout-open { grid-template-rows: 40fr 60fr; }   /* pinned 40 / live chat 60 */
+  .popout { overflow: hidden; min-height: 0; display: flex; }
+  .chat-stack.popout-open .popout { margin-bottom: 12px; }
+  .po-pane { flex: 1; min-height: 0; background: color-mix(in oklch, var(--surface-raised) 90%, var(--accent) 10%);
+    border-color: color-mix(in oklch, var(--border) 55%, var(--accent) 45%); }
+  .po-head { display: flex; align-items: center; gap: 10px; padding: 12px 16px; border-bottom: 1px solid var(--border); }
+  .po-kind { font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent-text); font-weight: 600; }
+  .po-title { font-size: 14px; font-weight: 600; color: var(--text-strong); }
+  .po-body { flex: 1; overflow-y: auto; padding: 12px 16px; display: flex; flex-direction: column; gap: 12px; min-height: 0; }
+  .thread { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; padding: 4px; min-height: 0; }
+  .answer-card { background: var(--surface-raised); border: 1px solid var(--border); border-radius: var(--radius-lg);
+    padding: 16px; }
+  /* last user prompt sticks to the top of the thread so it stays visible over a long answer */
+  .user-msg { position: sticky; top: 0; z-index: 3;
+    background: color-mix(in oklch, var(--accent) 16%, var(--surface-raised));
+    border: 1px solid color-mix(in oklch, var(--accent) 28%, var(--border));
+    border-radius: var(--radius-lg); padding: 12px 16px; box-shadow: 0 10px 22px -14px rgba(0,0,0,0.6); }
+  .user-msg .you { font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent-text); font-weight: 600; display: block; margin-bottom: 4px; }
+  .user-msg p { margin: 0; font-size: 14px; line-height: 1.5; color: var(--text); }
+  .who { font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent-text); font-weight: 600; margin-bottom: 8px; }
+  .abody { font-size: 15px; line-height: 1.6; max-width: 62ch; text-wrap: pretty; }
+  .abody p { margin: 0 0 8px; } .abody p:last-child { margin: 0; }
+  .ent { color: var(--accent-text); font-weight: 600; cursor: pointer; border-radius: 4px; padding: 0 3px;
+    transition: background var(--dur-quick) var(--ease-out); }
+  .ent:hover { background: color-mix(in oklch, var(--accent) 24%, transparent); }
+  .ent.sn { color: var(--info); font-family: var(--font-mono); font-weight: 500; }
+  .cite { font-family: var(--font-mono); font-size: 12px; color: var(--text-muted); }
+
+  /* composer bar: hamburger (outside) + composer box */
+  .composer-bar { display: flex; align-items: flex-end; gap: 10px; flex: none; padding: 0 4px 2px; }
+  /* hamburger matches the composer's resting height and stays bottom-aligned;
+     it does NOT grow when the composer expands for multi-line input */
+  .hamburger { flex: none; width: 40px; height: 54px; border-radius: var(--radius-md); background: var(--surface);
+    border: 1px solid var(--border); color: var(--text); font-size: 17px; cursor: pointer; display: grid; place-items: center;
+    transition: background var(--dur-quick) var(--ease-out); }
+  .hamburger:hover { background: var(--surface-raised); }
+  .hamburger[aria-expanded="true"] { background: color-mix(in oklch, var(--accent) 24%, transparent); color: var(--text-strong); border-color: color-mix(in oklch, var(--accent) 40%, transparent); }
+  .composer { flex: 1; display: flex; align-items: flex-end; gap: 8px; min-height: 54px; background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius-lg); padding: 8px; transition: border-color var(--dur-quick) var(--ease-out); }
+  .composer:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in oklch, var(--accent) 20%, transparent); }
+  .composer textarea { flex: 1; background: transparent; border: 0; resize: none; color: var(--text); font: inherit; font-size: 14px;
+    padding: 8px; min-height: 22px; max-height: 232px; line-height: 1.5; overflow-y: auto; }
+  .composer textarea:focus { outline: none; }
+  .composer-actions { display: flex; align-items: center; gap: 8px; flex: none; }
+  .send { flex: none; width: 40px; height: 36px; border: 0; border-radius: var(--radius-sm); background: var(--accent);
+    color: var(--accent-fg); font-size: 17px; cursor: pointer; display: grid; place-items: center; line-height: 1;
+    transition: filter var(--dur-quick) var(--ease-out); }
+  .send:hover { filter: brightness(1.08); }
+
+  /* verbosity selector — INLINE slide-reveal (never overlaps). Collapsed = current
+     letter; on click the full options slide open in place, pushing the textarea,
+     then collapse back to the letter on choice. This is an intentional push-layout
+     transition; see detector-notices.md. */
+  .vwrap { position: relative; display: inline-flex; }   /* holds the tooltip outside the clip */
+  .vsel { display: inline-flex; align-items: stretch; height: 36px;
+    border: 1px solid var(--border); border-radius: var(--radius-sm); overflow: hidden;
+    background: color-mix(in oklch, var(--surface-raised) 85%, transparent); }
+  .vsel-cur { display: inline-flex; align-items: center; justify-content: center; font: inherit; font-size: 12.5px; font-weight: 700;
+    background: transparent; border: 0; color: var(--text); width: 34px; max-width: 34px; cursor: pointer; padding: 0; overflow: hidden;
+    transition: max-width var(--dur-base) var(--ease-out), opacity var(--dur-quick) var(--ease-out); }
+  .vsel-cur:hover { background: var(--surface-raised); }
+  .vsel-opts { display: flex; overflow: hidden; max-width: 0; opacity: 0;
+    transition: max-width var(--dur-base) var(--ease-out), opacity var(--dur-base) var(--ease-out); }
+  .vsel-opts button { font: inherit; font-size: 12px; font-weight: 600; background: transparent; border: 0; border-left: 1px solid var(--border);
+    color: var(--text-muted); padding: 0 12px; cursor: pointer; white-space: nowrap;
+    transition: background var(--dur-quick) var(--ease-out), color var(--dur-quick) var(--ease-out); }
+  .vsel-opts button:first-child { border-left: 0; }
+  .vsel-opts button[aria-pressed="true"] { color: var(--accent-text); background: color-mix(in oklch, var(--accent) 16%, transparent); }
+  .vsel-opts button:hover { color: var(--text-strong); background: color-mix(in oklch, var(--accent) 12%, transparent); }
+  .vsel.open .vsel-cur { max-width: 0; opacity: 0; }
+  .vsel.open .vsel-opts { max-width: 280px; opacity: 1; }
+  .vtip { position: absolute; bottom: calc(100% + 9px); right: 0; z-index: 600; width: max-content; max-width: 230px;
+    padding: 8px 12px; background: var(--overlay); color: var(--text); border: 1px solid var(--border); border-radius: var(--radius-md);
+    font-size: 12px; font-weight: 400; line-height: 1.45; box-shadow: 0 12px 30px -14px rgba(0,0,0,0.62);
+    opacity: 0; visibility: hidden; transform: translateY(4px); pointer-events: none;
+    transition: opacity var(--dur-quick) var(--ease-out), transform var(--dur-quick) var(--ease-out); }
+  .vsel:not(.open):hover ~ .vtip, .vsel:not(.open):focus-within ~ .vtip { opacity: 1; visibility: visible; transform: translateY(0); }
+
+  /* right disclosure panel */
+  .col.panel .pane { background: var(--surface-raised); min-width: 280px; overflow: hidden; }
+  .panel .inner { display: flex; flex-direction: column; min-height: 0; height: 100%; }
+  .pd-head { padding: 16px 16px 12px; display: flex; align-items: flex-start; gap: 10px; border-bottom: 1px solid var(--border); }
+  .pd-kind { font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-muted); font-weight: 600; }
+  .pd-title { font-size: 20px; font-weight: 600; color: var(--text-strong); letter-spacing: -0.01em; margin: 2px 0 0; text-wrap: balance; }
+  .pd-title .mono, .pd-title.mono { font-family: var(--font-mono); font-weight: 500; }
+  .pd-body { overflow-y: auto; padding: 12px 16px 16px; }
+  .facts { display: grid; grid-template-columns: auto 1fr; gap: 4px 16px; margin: 2px 0 6px; font-size: 13px; }
+  .facts dt { color: var(--text-muted); } .facts dd { margin: 0; font-family: var(--font-mono); font-size: 12.5px; }
+  .sec-h { font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-muted); font-weight: 600; margin: 16px 0 8px; }
+  .offer { display: flex; align-items: center; gap: 12px; padding: 10px 4px; border-bottom: 1px solid color-mix(in oklch, var(--border) 55%, transparent); }
+  .offer:last-child { border-bottom: 0; }
+  .offer .oi { width: 28px; height: 28px; border-radius: var(--radius-sm); flex: none; display: grid; place-items: center;
+    background: color-mix(in oklch, var(--info) 18%, transparent); color: var(--info); font-family: var(--font-mono); font-size: 12px; }
+  .offer .ot { flex: 1; min-width: 0; } .offer .ot .t { font-size: 13.5px; color: var(--text-strong); font-weight: 500; }
+  .offer .ot .s { font-size: 12px; color: var(--text-muted); }
+
+  @media (prefers-reduced-transparency: reduce) { .frame { background: var(--bg) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; } .canvas { display: none; } }
+  @media (prefers-reduced-motion: reduce) { * { transition-duration: 1ms !important; } }
+  @media (pointer: coarse) { .hamburger, .send, .vsel-cur, .vsel-opts button { min-height: 44px; } .icon-btn, .acts button { min-width: 40px; min-height: 40px; } }
+  /* Phone: one full-screen sheet at a time. The active secondary surface replaces
+     the chat inside the shell area instead of squeezing it. */
+  @media (max-width: 767px) {
+    .top { padding: 10px 14px; }
+    .shell, .shell.hist, .shell.panel, .shell.hist.panel {
+      display: grid;
+      position: relative;
+      grid-template-columns: 1fr;
+      grid-template-rows: minmax(0, 1fr);
+      gap: 0;
+      padding: 0 12px 12px;
+    }
+    .col { position: static; opacity: 1; transform: none; pointer-events: auto; transition: none; }
+    .chat-col, .col.hist, .col.panel { left: auto; right: auto; width: auto; box-shadow: none; }
+    .col.hist, .col.panel { display: none; grid-column: 1; grid-row: 1; min-height: 0; }
+    .shell.hist .col.hist, .shell.panel .col.panel { display: flex; }
+    .shell.hist.panel .col.hist { display: none; }
+    .shell.hist .chat-col, .shell.panel .chat-col { display: none; }
+    .col.hist .pane, .col.panel .pane { min-width: 0; }
+    .hist-close { display: grid; }
+    .composer-bar { gap: 8px; padding-inline: 0; }
+    .hamburger { width: 44px; }
+    .composer { gap: 6px; padding: 6px; }
+    .composer textarea { padding: 8px 6px; }
+  }
+</style>
+</head>
+<body>
+  <div class="canvas" aria-hidden="true"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div></div>
+  <div class="frame">
+    <header class="top"><span class="brand">Patronus<span class="dot">.</span></span></header>
+
+    <div class="shell" id="shell">
+      <!-- history -->
+      <aside class="col hist">
+        <div class="pane">
+          <div class="hist-head">
+            <span class="t">Chats</span>
+            <button class="icon-btn new" id="newChat" aria-label="New conversation" data-icon="plus"></button>
+            <button class="icon-btn hist-close" id="histClose" aria-label="Close conversations" data-icon="x-mark"></button>
+          </div>
+          <div class="hist-list" id="histList"></div>
+          <div class="hist-arch" id="histArch">
+            <button class="arch-toggle" id="archToggle" aria-expanded="false"><span class="chev" data-icon="chevron-right"></span> Archived <span id="archCount" style="color:var(--text-muted)"></span></button>
+            <div class="arch-list" id="archList"></div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- chat -->
+      <section class="col chat-col">
+        <div class="chat-stack" id="chatStack">
+          <div class="popout" id="popout" aria-hidden="true">
+            <div class="pane po-pane">
+              <div class="po-head">
+                <div><div class="po-kind">Pinned</div><div class="po-title" id="poTitle"></div></div>
+                <button class="icon-btn" id="poClose" data-icon="x-mark" aria-label="Close pinned chat" style="margin-left:auto"></button>
+              </div>
+              <div class="po-body" id="poBody"></div>
+            </div>
+          </div>
+        <div class="thread" id="thread">
+          <div class="user-msg"><span class="you">You</span><p>The Aspen on SN613 won't display after I swapped the CMOS battery. Power's on but the screen stays black. Where do I start?</p></div>
+          <article class="answer-card">
+            <div class="who">Patronus</div>
+            <div class="abody">
+              <p>Power is alive but there's no display after the CMOS swap, which points at the <span class="ent" data-ent="sbc">SBC board</span> rather than the touchscreen. Start at the board, not the panel.</p>
+              <p>On boot, check the SSD activity LED on serial <span class="ent sn" data-ent="sn">SN613</span>. If it flickers, the board is POSTing and the fault is downstream (cable or panel); if it stays dark, the SBC isn't completing power-on.</p>
+              <p>Reseat the SBC before ordering a replacement. After a CMOS swap the usual cause is the board not fully re-seated or the RTC header left loose, so pull it, check the header, and refit firmly.</p>
+              <p>If it still won't display after a clean reseat, reflash the SSD image; a matching case cleared the same symptom that way. <span class="cite">(Case 00003398)</span></p>
+              <p>Only after those three steps would I RMA the board. Warranty on this unit expired 2024-03, so a replacement is billable.</p>
+            </div>
+          </article>
+          <article class="answer-card">
+            <div class="who">Patronus</div>
+            <div class="abody"><p>Two related cases on <span class="ent" data-ent="case">Case 00003398</span> resolved the same way. Want the resolutions?</p></div>
+          </article>
+        </div>
+        </div>
+
+        <div class="composer-bar">
+          <button class="hamburger" id="hamburger" aria-label="Toggle conversations" aria-expanded="false" data-icon="bars-3"></button>
+          <div class="composer">
+            <textarea id="composerInput" rows="1" placeholder="Ask about a case, instrument, or part…  (Enter to send, Shift+Enter for a new line)" aria-label="Ask Patronus"></textarea>
+            <div class="composer-actions">
+              <div class="vwrap">
+                <div class="vsel" role="group" aria-label="Answer length">
+                  <button class="vsel-cur" aria-expanded="false" aria-describedby="vtip" aria-label="Answer length: Standard">S</button>
+                  <div class="vsel-opts">
+                    <button data-full="Brief" aria-pressed="false">Brief</button>
+                    <button data-full="Standard" aria-pressed="true">Standard</button>
+                    <button data-full="Verbose" aria-pressed="false">Verbose</button>
+                  </div>
+                </div>
+                <span class="vtip" id="vtip" role="tooltip">How much detail Patronus gives. Sources are chosen automatically from your prompt, and may be blended.</span>
+              </div>
+              <button class="send" id="send" aria-label="Send (Enter)" data-icon="paper-airplane"></button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- right disclosure panel -->
+      <aside class="col panel">
+        <div class="pane"><div class="inner">
+          <div class="pd-head"><div><div class="pd-kind" id="pKind">Instrument</div><h2 class="pd-title" id="pTitle"><span class="mono">Arbor Aspen · SN613</span></h2></div>
+            <button class="icon-btn" id="pClose" aria-label="Close panel" style="margin-left:auto" data-icon="x-mark"></button></div>
+          <div class="pd-body" id="pBody"></div>
+        </div></div>
+      </aside>
+    </div>
+  </div>
+
+<script>
+  const shell = document.getElementById("shell");
+
+  /* ---- Heroicons (outline, inlined) ---- */
+  const ICONS = {
+    "bars-3": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5"/></svg>',
+    "paper-airplane": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M6 12 3.269 3.125A59.769 59.769 0 0 1 21.485 12 59.768 59.768 0 0 1 3.27 20.875L5.999 12Zm0 0h7.5"/></svg>',
+    "plus": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>',
+    "x-mark": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12"/></svg>',
+    "chevron-right": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5"/></svg>',
+    "trash": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m14.74 9-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 0 1-2.244 2.077H8.084a2.25 2.25 0 0 1-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 0 0-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 0 1 3.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 0 0-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 0 0-7.5 0"/></svg>',
+    "archive-down": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m20.25 7.5-.625 10.632a2.25 2.25 0 0 1-2.247 2.118H6.622a2.25 2.25 0 0 1-2.247-2.118L3.75 7.5m8.25 3v6.75m0 0-3-3m3 3 3-3M3.375 7.5h17.25c.621 0 1.125-.504 1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125H3.375c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125Z"/></svg>',
+    "arrow-up-tray": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5m-13.5-9L12 3m0 0 4.5 4.5M12 3v13.5"/></svg>',
+    "popout": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 6H5.25A2.25 2.25 0 0 0 3 8.25v10.5A2.25 2.25 0 0 0 5.25 21h10.5A2.25 2.25 0 0 0 18 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25"/></svg>',
+  };
+  /* Static trusted icon SVG only. Prototype data below is rendered with textContent/DOM nodes. */
+  document.querySelectorAll("[data-icon]").forEach(el=>{ el.innerHTML = ICONS[el.dataset.icon] || ""; });
+
+  function node(tag, className, text){
+    const el = document.createElement(tag);
+    if(className) el.className = className;
+    if(text !== undefined) el.textContent = text;
+    return el;
+  }
+  function answerCard(who, text){
+    const article = node("article", "answer-card");
+    article.append(node("div", "who", who));
+    const body = node("div", "abody");
+    body.append(node("p", "", text));
+    article.append(body);
+    return article;
+  }
+
+  /* ---- popout: pin a past conversation to the top of the chat column ---- */
+  const chatStack = document.getElementById("chatStack"), popout = document.getElementById("popout");
+  const poTitle = document.getElementById("poTitle"), poBody = document.getElementById("poBody");
+  function openPopout(c){
+    poTitle.textContent = c.title;
+    poBody.replaceChildren(
+      answerCard("You", `Earlier in "${c.title}"...`),
+      answerCard("Patronus", `${c.snip}.`)
+    );
+    chatStack.classList.add("popout-open"); popout.setAttribute("aria-hidden","false");
+  }
+  document.getElementById("poClose").addEventListener("click", ()=>{ chatStack.classList.remove("popout-open"); popout.setAttribute("aria-hidden","true"); });
+
+  /* ---- history: add / archive / delete ---- */
+  let convs = [
+    { id:1, title:"Aspen no-display after CMOS", snip:"SBC board, reseat before RMA", archived:false, active:true },
+    { id:2, title:"Ginkgo pressure sensor drift", snip:"recalibrate, check tubing", archived:false, active:false },
+    { id:3, title:"Warranty check · SN590", snip:"expired 2024-03", archived:false, active:false },
+    { id:4, title:"Firmware v2.7 rollout", snip:"SSD reflash steps", archived:true, active:false },
+  ];
+  let nextId = 5;
+  const histList = document.getElementById("histList"), archList = document.getElementById("archList");
+  const archCount = document.getElementById("archCount");
+  function convEl(c){
+    const el = document.createElement("div"); el.className = "conv" + (c.active ? " active" : "");
+    el.tabIndex = 0;
+    const copy = node("div", "cv");
+    copy.append(node("div", "ct", c.title), node("div", "cs", c.snip));
+    const acts = node("div", "acts");
+    const pop = node("button", "pop");
+    pop.setAttribute("aria-label", "Pin to chat"); pop.title = "Pin to chat";
+    pop.innerHTML = ICONS["popout"];
+    const arch = node("button", "arch");
+    arch.setAttribute("aria-label", `${c.archived ? "Unarchive" : "Archive"} conversation`);
+    arch.title = c.archived ? "Unarchive" : "Archive";
+    arch.innerHTML = c.archived ? ICONS["arrow-up-tray"] : ICONS["archive-down"];
+    const del = node("button", "del");
+    del.setAttribute("aria-label", "Delete conversation"); del.title = "Delete";
+    del.innerHTML = ICONS["trash"];
+    acts.append(pop, arch, del);
+    el.append(copy, acts);
+    el.querySelector(".pop").addEventListener("click", e=>{ e.stopPropagation(); openPopout(c); });
+    el.querySelector(".arch").addEventListener("click", e=>{ e.stopPropagation(); c.archived = !c.archived; render(); });
+    el.querySelector(".del").addEventListener("click", e=>{ e.stopPropagation(); convs = convs.filter(x=>x!==c); render(); });
+    el.addEventListener("click", ()=>{ convs.forEach(x=>x.active=false); c.active=true; render(); });
+    return el;
+  }
+  function render(){
+    histList.replaceChildren(); archList.replaceChildren();
+    convs.filter(c=>!c.archived).forEach(c=>histList.append(convEl(c)));
+    const arch = convs.filter(c=>c.archived);
+    arch.forEach(c=>archList.append(convEl(c)));
+    archCount.textContent = arch.length ? `(${arch.length})` : "";
+    document.getElementById("histArch").style.display = arch.length ? "block" : "none";
+  }
+  document.getElementById("newChat").addEventListener("click", ()=>{
+    convs.forEach(x=>x.active=false);
+    convs.unshift({ id:nextId++, title:"New conversation", snip:"Ask Patronus…", archived:false, active:true });
+    render();
+  });
+  const archWrap = document.getElementById("histArch");
+  document.getElementById("archToggle").addEventListener("click", e=>{
+    const open = archWrap.classList.toggle("open"); e.currentTarget.setAttribute("aria-expanded", String(open));
+  });
+  render();
+
+  /* ---- hamburger toggles history column ---- */
+  const ham = document.getElementById("hamburger");
+  const DUAL_SIDE_PANEL_MIN = 1360;
+  const dualSidePanelsFit = () => window.matchMedia(`(min-width: ${DUAL_SIDE_PANEL_MIN}px)`).matches;
+  let activeSideSurface = "chat";
+  function closeHistory(){
+    shell.classList.remove("hist");
+    ham.setAttribute("aria-expanded", "false");
+  }
+  function closePanel(){
+    shell.classList.remove("panel");
+  }
+  function enforceSidePanelCapacity(preferred){
+    if(dualSidePanelsFit()) return;
+    if(preferred === "hist") closePanel();
+    else if(preferred === "panel") closeHistory();
+    else if(shell.classList.contains("hist") && shell.classList.contains("panel")) closeHistory();
+  }
+  ham.addEventListener("click", ()=>{
+    const open = shell.classList.toggle("hist");
+    activeSideSurface = open ? "hist" : (shell.classList.contains("panel") ? "panel" : "chat");
+    if(open) enforceSidePanelCapacity("hist");
+    ham.setAttribute("aria-expanded", String(open));
+  });
+  document.getElementById("histClose").addEventListener("click", ()=>{
+    closeHistory();
+    activeSideSurface = shell.classList.contains("panel") ? "panel" : "chat";
+  });
+
+  /* ---- entity click opens right panel ---- */
+  const DATA = {
+    sn: { kind:"Instrument", title:"Arbor Aspen · SN613", mono:true,
+      facts:[["Installed","2021-03-08"],["Warranty","expired · 2024-03"],["SW version","v2.7.1"],["Open cases","2"]], head:"Open cases",
+      rows:[["613","No display after CMOS swap","00003398"],["613","Pressure sensor drift","00003401"]] },
+    case:{ kind:"Case", title:"Case 00003398", mono:true,
+      facts:[["Instrument","Arbor Aspen · 613"],["Opened","2025-11-02"],["Status","in progress"],["FAS","Marco P."]], head:"Related cases",
+      rows:[["≈","Same symptom on Ginkgo, SBC reseat","00002977"],["≈","No-display after firmware, SSD reflash","00003142"]] },
+    sbc: { kind:"Part", title:"SBC board", mono:false,
+      facts:[["Part","SBC-ASPEN-3"],["Used in","Arbor Aspen, Ginkgo"],["In stock","4"],["Lead time","3 days"]], head:"Where used",
+      rows:[["≈","Reseat resolved no-display","00002977"],["613","Fitted to SN613","asset"]] },
+  };
+  const pKind=document.getElementById("pKind"), pTitle=document.getElementById("pTitle"), pBody=document.getElementById("pBody");
+  function openPanel(key){
+    const d=DATA[key]; pKind.textContent=d.kind; pTitle.textContent=d.title;
+    pTitle.classList.toggle("mono", Boolean(d.mono));
+    const facts = node("dl", "facts");
+    d.facts.forEach(([k,v])=>facts.append(node("dt", "", k), node("dd", "", v)));
+    const section = node("div", "sec-h", d.head);
+    const offers = d.rows.map(([ic,txt,id])=>{
+      const offer = node("div", "offer");
+      offer.append(node("div", "oi", ic));
+      const text = node("div", "ot");
+      text.append(node("div", "t", txt), node("div", "s", id.length >= 6 ? "Case " + id : ""));
+      offer.append(text);
+      return offer;
+    });
+    pBody.replaceChildren(facts, section, ...offers);
+    enforceSidePanelCapacity("panel");
+    shell.classList.add("panel");
+    activeSideSurface = "panel";
+  }
+  document.querySelectorAll(".ent").forEach(e=>{
+    e.setAttribute("role","button"); e.setAttribute("tabindex","0");
+    const go=()=>openPanel(e.dataset.ent);
+    e.addEventListener("click",go);
+    e.addEventListener("keydown",ev=>{ if(ev.key==="Enter"||ev.key===" "){ ev.preventDefault(); go(); }});
+  });
+  document.getElementById("pClose").addEventListener("click", ()=>{
+    closePanel();
+    activeSideSurface = shell.classList.contains("hist") ? "hist" : "chat";
+  });
+  window.addEventListener("resize", ()=>{
+    if(shell.classList.contains("hist") && shell.classList.contains("panel")) {
+      enforceSidePanelCapacity(activeSideSurface);
+    }
+  });
+
+  /* ---- composer: 10-line auto-grow + Enter to send ---- */
+  const ta = document.getElementById("composerInput");
+  const grow = ()=>{ ta.style.height="auto"; ta.style.height=Math.min(ta.scrollHeight, 232)+"px"; };
+  ta.addEventListener("input", grow); grow();
+  function send(){ ta.value=""; grow(); }
+  ta.addEventListener("keydown", e=>{ if(e.key==="Enter" && !e.shiftKey){ e.preventDefault(); send(); }});
+  document.getElementById("send").addEventListener("click", send);
+
+  /* ---- verbosity selector: inline expand, collapses back to the letter ---- */
+  document.querySelectorAll(".vsel").forEach(vsel=>{
+    const cur=vsel.querySelector(".vsel-cur"), opts=[...vsel.querySelectorAll(".vsel-opts button")];
+    const setOpen=o=>{ vsel.classList.toggle("open",o); cur.setAttribute("aria-expanded",String(o)); };
+    const pick=b=>{ opts.forEach(o=>o.setAttribute("aria-pressed",String(o===b)));
+      const full=b.dataset.full; cur.textContent=full.charAt(0); cur.setAttribute("aria-label","Answer length: "+full); };
+    cur.addEventListener("click",e=>{ e.stopPropagation(); setOpen(!vsel.classList.contains("open")); });
+    opts.forEach(b=>b.addEventListener("click",()=>{ pick(b); setOpen(false); cur.focus(); }));
+    vsel.addEventListener("keydown",e=>{ if(e.key==="Escape"){ setOpen(false); cur.focus(); }});
+  });
+  document.addEventListener("click",()=>document.querySelectorAll(".vsel.open").forEach(v=>{ v.classList.remove("open"); v.querySelector(".vsel-cur").setAttribute("aria-expanded","false"); }));
+</script>
+</body>
+</html>
