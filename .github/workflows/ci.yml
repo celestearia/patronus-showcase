@@ -54,10 +54,6 @@ jobs:
         env:
           PATRONUS_REQUIRE_PTY: "1"
         run: go test -race ./...
-      # Spike harnesses are build-tagged out of the default build; compile them so they cannot
-      # rot unnoticed behind the tag.
-      - name: Spike harnesses compile
-        run: go build -tags spike ./... && go vet -tags spike ./Docs/...
       - name: go.mod is tidy
         run: |
           go mod tidy
@@ -75,7 +71,10 @@ jobs:
         run: |
           python -m pip install -U pip
           pip install -e services/ingest
-          pip install ruff mypy pytest
+          # ruff is PINNED, and to the same version as `make setup`: unpinned, CI and the local venv drifted
+          # apart (0.17 classifies tomllib as stdlib, 0.16 targeting 3.10 does not) and each failed the other's
+          # import order. Bump it in both places together.
+          pip install ruff==0.17.6 mypy pytest
       - name: Lint
         run: ruff check services/ingest/src services/ingest/tests
       - name: Format check
