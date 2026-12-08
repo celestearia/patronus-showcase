@@ -25,25 +25,10 @@ import { BookOpen, Check, Copy, Crosshair, Envelope, FileText, Info, PatronusMar
 import type { AnswerVersion, ChatMessage, EmailSourceMeta, EntityRef, Figure, StructuredAnswer, StructuredAnswerBlock } from "./types";
 import { memo, useEffect, useRef, useState } from "react";
 
-// The deployment's instruments (generated from pkg/deployment + pkg/taxonomy), so a starter never names a
-// product this deployment does not have. "the <name>" throughout: it reads correctly whichever article a
-// product name takes.
-const STARTER_INSTRUMENTS = deployment.exampleInstruments;
-const FIRST_INSTRUMENT = STARTER_INSTRUMENTS[0];
-const SECOND_INSTRUMENT = STARTER_INSTRUMENTS[1];
-const LAST_INSTRUMENT = STARTER_INSTRUMENTS[STARTER_INSTRUMENTS.length - 1];
-
-const INTENT_STARTERS = [
-  {
-    label: `${FIRST_INSTRUMENT} battery replacement`,
-    prompt: `What is the procedure for swapping the CMOS battery on the ${FIRST_INSTRUMENT}?`
-  },
-  { label: `${SECOND_INSTRUMENT} display boot failure`, prompt: `Diagnose ${SECOND_INSTRUMENT} no display output after cold boot.` },
-  {
-    label: `${LAST_INSTRUMENT} pump calibration`,
-    prompt: `What is the calibration procedure for the peristaltic pump on the ${deployment.productFamily.name} ${LAST_INSTRUMENT}?`
-  }
-];
+// The starters and the hint come from the deployment (generated from pkg/deployment + pkg/taxonomy), so they
+// never suggest a product or a question this deployment does not have.
+const INTENT_STARTERS = deployment.starters;
+const [PLAIN_WORDS_A, PLAIN_WORDS_B] = deployment.plainWords;
 
 export function EmptyThread({ onSelectPrompt }: { onSelectPrompt?: (prompt: string) => void }) {
   return (
@@ -51,7 +36,7 @@ export function EmptyThread({ onSelectPrompt }: { onSelectPrompt?: (prompt: stri
       <PatronusMark size={72} className="empty-mark" aria-hidden="true" />
       <p className="empty-hint">
         Ask about a case, instrument, or part — in plain words, the way you’d tell a colleague
-        (“no display on the {FIRST_INSTRUMENT} after a CMOS swap”, “change the clock on the {SECOND_INSTRUMENT}”).
+        (“{PLAIN_WORDS_A}”, “{PLAIN_WORDS_B}”).
       </p>
       <p className="empty-sub">
         Every answer is grounded in your service manuals, cited to its source, and never leaves this machine.

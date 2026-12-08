@@ -11,10 +11,11 @@ import { composerText } from "./test/composer";
 import { resetAppStorage } from "./test/appStorage";
 import { deployment } from "./deploymentVocabulary";
 
-// The starters name the active deployment's instruments, so the tests find them the same way.
-const instruments = deployment.exampleInstruments;
-const FIRST_STARTER = new RegExp(`${instruments[0]} battery replacement`, "i");
-const LAST_STARTER = new RegExp(`${instruments[instruments.length - 1]} pump calibration`, "i");
+// The starters come from the active deployment, so the tests find them the same way.
+const starters = deployment.starters;
+const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+const FIRST_STARTER = new RegExp(escape(starters[0].label), "i");
+const LAST_STARTER = new RegExp(escape(starters[starters.length - 1].label), "i");
 
 function sseResponse(body: string) {
   return new Response(
@@ -127,7 +128,7 @@ describe("Chat Aesthetics & Ergonomics", () => {
     fireEvent.click(starterBtn);
     await waitFor(() => {
       expect(composerText()).toBe(
-        `What is the procedure for swapping the CMOS battery on the ${instruments[0]}?`
+        starters[0].prompt
       );
     });
   });
@@ -146,9 +147,7 @@ describe("Chat Aesthetics & Ergonomics", () => {
     fireEvent.click(vineStarter);
     await waitFor(() => {
       expect(composerText()).toBe(
-        `What is the calibration procedure for the peristaltic pump on the ${deployment.productFamily.name} ${
-          instruments[instruments.length - 1]
-        }?`
+        starters[starters.length - 1].prompt
       );
     });
   });
@@ -162,7 +161,7 @@ describe("Chat Aesthetics & Ergonomics", () => {
 
     await waitFor(() => {
       expect(composerText()).toBe(
-        `What is the procedure for swapping the CMOS battery on the ${instruments[0]}?`
+        starters[0].prompt
       );
     });
 

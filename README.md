@@ -25,6 +25,23 @@ built from the customer's own manuals and service history, and a compiled Go gat
 instrument diagnostics, or Salesforce service history ever leaves the machine — there is no cloud call
 on any path.
 
+## What it looks like
+
+Real answers from the running app, over **public** documentation: the
+[OpenFlexure Microscope](https://openflexure.org) assembly and troubleshooting guides (open hardware by the
+OpenFlexure Project, CERN-OHL-S-2.0), served as a demo deployment — see [`demo/openflexure/`](demo/openflexure).
+Answer model `ornith-1.5:9b`, embeddings `qwen3-embedding:0.6b`, all local.
+
+![The empty thread: ask in plain words, with starter questions declared by the deployment](screenshots/01-ask.png)
+
+![A grounded procedure: numbered steps, the manual's own diagram beside the step it shows, and its source cited](screenshots/02-grounded-procedure.png)
+
+![The Canvas: asking about a part opens its diagram from the manuals in the Spotlight panel](screenshots/03-canvas-spotlight.png)
+
+![A troubleshooting answer in the high-contrast sunlight theme, with a safety note and the diagrams it relied on](screenshots/04-troubleshooting-sunlight.png)
+
+![The command palette: threads, actions and settings from the keyboard](screenshots/05-command-palette.png)
+
 ---
 
 ## 1. Product Overview & Purpose

@@ -1,0 +1,52 @@
+{
+ "organisation": {
+  "name": "OpenFlexure",
+  "possessive": "OpenFlexure's",
+  "article": "an"
+ },
+ "engineer_role": {
+  "long": "field service engineer",
+  "long_plural": "field service engineers",
+  "short": "FSE",
+  "short_plural": "FSEs"
+ },
+ "product_family": {
+  "name": "OFM",
+  "descriptor": "3D-printed motorised microscopes"
+ },
+ "consumable": {
+  "qualifier": "microscopy",
+  "name": "Sample Slide",
+  "short": "slide",
+  "also_called": [
+   "microscope slide"
+  ],
+  "wrong_terms": [],
+  "part_code_examples": []
+ },
+ "ticket_system": {
+  "name": "GitLab",
+  "record_noun": "issue",
+  "record_noun_plural": "issues"
+ },
+ "examples": {
+  "starters": [
+   {
+    "label": "Assemble the actuators",
+    "prompt": "How do I assemble the actuators?"
+   },
+   {
+    "label": "O-rings keep breaking",
+    "prompt": "The Viton O-rings keep breaking when I fit them to the actuators. What am I doing wrong?"
+   },
+   {
+    "label": "Wire the illumination",
+    "prompt": "How do I wire the illumination LED to the Sangaboard?"
+   }
+  ],
+  "plain_words": [
+   "the O-rings snap when I fit them",
+   "the stage won't move in z"
+  ]
+ }
+}

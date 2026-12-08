@@ -1,0 +1,51 @@
+[
+ {
+  "part_id": "sangaboard",
+  "instrument_id": "",
+  "image": "sangaboard_v0.5.png",
+  "kind": "drawing",
+  "evidence": "curated"
+ },
+ {
+  "part_id": "illumination-led",
+  "instrument_id": "",
+  "image": "illumination_to_sangaboard_wiring.png",
+  "kind": "drawing",
+  "evidence": "curated"
+ },
+ {
+  "part_id": "camera-ribbon-cable",
+  "instrument_id": "",
+  "image": "TypeA-TypeB_FFC.png",
+  "kind": "drawing",
+  "evidence": "curated"
+ },
+ {
+  "part_id": "actuator",
+  "instrument_id": "",
+  "image": "ActuatorPosition.png",
+  "kind": "drawing",
+  "evidence": "curated"
+ },
+ {
+  "part_id": "brass-nut",
+  "instrument_id": "",
+  "image": "NutSitFlat.png",
+  "kind": "drawing",
+  "evidence": "curated"
+ },
+ {
+  "part_id": "washer",
+  "instrument_id": "",
+  "image": "washer-direction.png",
+  "kind": "drawing",
+  "evidence": "curated"
+ },
+ {
+  "part_id": "light-trap",
+  "instrument_id": "",
+  "image": "light-trap.png",
+  "kind": "drawing",
+  "evidence": "curated"
+ }
+]

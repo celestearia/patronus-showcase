@@ -13,6 +13,7 @@ import (
 	"fmt"
 	"math"
 	"os"
+	"strings"
 
 	_ "modernc.org/sqlite"
 )
@@ -90,6 +91,10 @@ type SnapshotWriter struct {
 	db       *sql.DB
 	dim      int
 	count    int
+	// EmbeddingModel is stamped into meta.embedding_model on Finalize. The gateway's loader REFUSES a snapshot
+	// without it (same-dimension embedders are indistinguishable, so it will not guess), so every writer that
+	// embedded its rows must set it. Empty only for rows whose embedder the caller does not know (tests).
+	EmbeddingModel string
 }
 
 // NewSnapshotWriter opens a fresh temp DB with the schema. Call Finalize on success, Abort on error.
@@ -148,8 +153,12 @@ func (w *SnapshotWriter) Finalize() (int, error) {
 	if w.count == 0 {
 		return 0, fmt.Errorf("no rows to write")
 	}
-	for _, kv := range [][2]string{{"schema_version", itoa(schemaVersion)}, {"dim", itoa(w.dim)},
-		{"row_count", itoa(w.count)}, {"tables_schema_version", itoa(tablesSchemaVersion)}} {
+	meta := [][2]string{{"schema_version", itoa(schemaVersion)}, {"dim", itoa(w.dim)},
+		{"row_count", itoa(w.count)}, {"tables_schema_version", itoa(tablesSchemaVersion)}}
+	if model := strings.TrimSpace(w.EmbeddingModel); model != "" {
+		meta = append(meta, [2]string{"embedding_model", model})
+	}
+	for _, kv := range meta {
 		if _, err := w.db.Exec(`INSERT INTO meta (key, value) VALUES (?, ?)`, kv[0], kv[1]); err != nil {
 			return 0, err
 		}
