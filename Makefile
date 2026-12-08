@@ -51,7 +51,7 @@ Q    ?=
 ARGS ?=
 
 .DEFAULT_GOAL := help
-.PHONY: deployment-check web-test-shuffle ask-lance search-lance spike-build snapshot-refresh snapshot-verify help setup lint format typecheck test check ingest ingest-docs ask search serve chat clean gateway SERVE SERVE-LAN go-test go-vet dev web web-only web-test web-build build ingest-docker ingest-docs-docker ask-docker search-docker chat-docker down logs
+.PHONY: deployment-check web-test-shuffle ask-lance search-lance snapshot-refresh snapshot-verify help setup lint format typecheck test check ingest ingest-docs ask search serve chat clean gateway SERVE SERVE-LAN go-test go-vet dev web web-only web-test web-build build ingest-docker ingest-docs-docker ask-docker search-docker chat-docker down logs
 
 help:  ## Show this help
 
@@ -64,7 +64,7 @@ setup:  ## Create the host venv with the full runtime (LanceDB + pyarrow) + dev 
 	python3 -m venv $(VENV)
 	$(PIP) install -q -U pip
 	$(PIP) install -q -e $(INGEST)
-	$(PIP) install -q ruff mypy pytest
+	$(PIP) install -q ruff==0.17.6 mypy pytest  # ruff pinned to match CI (.github/workflows/ci.yml)
 	@echo "venv ready at $(VENV) — 'make check' for gates; 'make ingest-docs' then 'make ask Q=…' to run locally"
 
 lint:  ## Ruff lint + format-check the ingest source + tests
@@ -222,9 +222,6 @@ go-vet:  ## Run Go vet across gateway packages
 
 # Spike harnesses carry `//go:build spike` so they stay OUT of the default build — they are evidence
 # for closed experiments, not product. This target keeps them from rotting unnoticed.
-spike-build:  ## Compile every spike harness (build-tagged out of the default build)
-	GOCACHE=$(GOCACHE) go build -tags spike ./... && GOCACHE=$(GOCACHE) go vet -tags spike ./Docs/...
-
 dev:  ## Serve the Go gateway + React Chat UI together
 	@set -e; \
 	gateway_pid=; \
