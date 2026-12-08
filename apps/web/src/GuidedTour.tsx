@@ -39,7 +39,7 @@ export const TOUR_STEPS: TourStep[] = [
     id: "composer",
     title: "Ask in plain words",
     body:
-      `Describe the problem the way you would to a colleague — “no display on the ${deployment.exampleInstruments[0]} after a CMOS swap”. ` +
+      `Describe the problem the way you would to a colleague — “${deployment.plainWords[0]}”. ` +
       "You do not need error codes or keywords, though they help when you have them.",
     anchor: "composer",
   },

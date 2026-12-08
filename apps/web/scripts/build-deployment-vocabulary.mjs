@@ -67,6 +67,35 @@ const members = family.members.map((id) => {
 // example ("and on a Ginkgo?"). A deployment with none falls back to every member.
 const flowLine = members.filter((i) => i.flow_line);
 const examples = (flowLine.length > 0 ? flowLine : members).map((i) => i.name);
+
+// What the empty thread and the tour SUGGEST asking. The questions are domain content, like the instrument names:
+// a deployment may declare them (vocabulary.examples); otherwise they are built from the instruments with the
+// instrument-service questions Patronus has always shown, so an existing deployment's UI is unchanged.
+const declared = vocabulary.examples ?? {};
+const first = examples[0];
+const second = examples[1] ?? examples[0];
+const last = examples[examples.length - 1];
+const starters = declared.starters ?? [
+  { label: `${first} battery replacement`, prompt: `What is the procedure for swapping the CMOS battery on the ${first}?` },
+  { label: `${second} display boot failure`, prompt: `Diagnose ${second} no display output after cold boot.` },
+  {
+    label: `${last} pump calibration`,
+    prompt: `What is the calibration procedure for the peristaltic pump on the ${vocabulary.product_family.name} ${last}?`
+  }
+];
+const plainWords = declared.plain_words ?? [`no display on the ${first} after a CMOS swap`, `change the clock on the ${second}`];
+// Assert rather than degrade: a blank chip or a hint with a hole is what this module exists to prevent.
+if (!Array.isArray(starters) || starters.length < 1 || starters.length > 3) {
+  throw new Error(`vocabulary.json: examples.starters must hold 1 to 3 entries`);
+}
+for (const [i, s] of starters.entries()) {
+  if (typeof s?.label !== "string" || !s.label.trim() || typeof s?.prompt !== "string" || !s.prompt.trim()) {
+    throw new Error(`vocabulary.json: examples.starters[${i}] needs a non-empty label and prompt`);
+  }
+}
+if (!Array.isArray(plainWords) || plainWords.length !== 2 || plainWords.some((w) => typeof w !== "string" || !w.trim())) {
+  throw new Error(`vocabulary.json: examples.plain_words must be exactly two non-empty phrases`);
+}
 if (examples.length < 2) {
   throw new Error(`the guide's example queries need at least two instruments; got ${examples.length}`);
 }
@@ -99,6 +128,10 @@ export interface DeploymentVocabulary {
   };
   /** Display names of the family's shared-UI instruments, for example queries. Never a second source. */
   readonly exampleInstruments: readonly string[];
+  /** Starter questions offered on an empty thread (declared by the deployment, or built from its instruments). */
+  readonly starters: readonly { readonly label: string; readonly prompt: string }[];
+  /** Two phrases showing "plain words" questions, for the empty-thread hint and the tour. */
+  readonly plainWords: readonly [string, string];
 }
 
 export const deployment: DeploymentVocabulary = {
@@ -123,7 +156,9 @@ export const deployment: DeploymentVocabulary = {
     recordNoun: ${JSON.stringify(vocabulary.ticket_system.record_noun)},
     recordNounPlural: ${JSON.stringify(vocabulary.ticket_system.record_noun_plural)}
   },
-  exampleInstruments: ${JSON.stringify(examples)}
+  exampleInstruments: ${JSON.stringify(examples)},
+  starters: ${JSON.stringify(starters, null, 2).replace(/\n/g, "\n  ")},
+  plainWords: ${JSON.stringify(plainWords)}
 };
 `;
 

@@ -1,0 +1,57 @@
+[
+ {
+  "id": "sangaboard",
+  "name": "Sangaboard",
+  "aliases": [
+   "sangaboard",
+   "motor controller board"
+  ]
+ },
+ {
+  "id": "illumination-led",
+  "name": "Illumination LED",
+  "aliases": [
+   "illumination led",
+   "led"
+  ]
+ },
+ {
+  "id": "camera-ribbon-cable",
+  "name": "Camera Ribbon Cable",
+  "aliases": [
+   "ribbon cable",
+   "camera ribbon cable",
+   "flat flex cable"
+  ]
+ },
+ {
+  "id": "actuator",
+  "name": "Actuator",
+  "aliases": [
+   "actuator",
+   "actuator column"
+  ]
+ },
+ {
+  "id": "brass-nut",
+  "name": "Brass Nut",
+  "aliases": [
+   "brass nut"
+  ]
+ },
+ {
+  "id": "washer",
+  "name": "Washer",
+  "aliases": [
+   "washer",
+   "washers"
+  ]
+ },
+ {
+  "id": "light-trap",
+  "name": "Light Trap",
+  "aliases": [
+   "light trap"
+  ]
+ }
+]

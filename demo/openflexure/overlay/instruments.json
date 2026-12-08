@@ -1,0 +1,56 @@
+{
+ "families": [
+  {
+   "id": "ofm",
+   "name": "OFM",
+   "members": [
+    "high-res",
+    "low-cost",
+    "upright",
+    "manual"
+   ]
+  }
+ ],
+ "instruments": [
+  {
+   "id": "high-res",
+   "name": "High-Resolution",
+   "family": "ofm",
+   "flow_line": true,
+   "aliases": [
+    "high-resolution",
+    "high resolution",
+    "high-res"
+   ]
+  },
+  {
+   "id": "low-cost",
+   "name": "Low-Cost",
+   "family": "ofm",
+   "flow_line": true,
+   "aliases": [
+    "low-cost",
+    "low cost"
+   ]
+  },
+  {
+   "id": "upright",
+   "name": "Upright",
+   "family": "ofm",
+   "flow_line": true,
+   "aliases": [
+    "upright"
+   ]
+  },
+  {
+   "id": "manual",
+   "name": "Manual",
+   "family": "ofm",
+   "flow_line": false,
+   "aliases": [
+    "manual microscope"
+   ]
+  }
+ ],
+ "portfolio": "{organisation} publishes OFM 3D-printed microscopes — High-Resolution, Low-Cost, Upright — which share the motorised stage and the OpenFlexure software, plus the Manual microscope (no motors) for teaching and the lowest cost."
+}

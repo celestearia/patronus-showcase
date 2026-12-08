@@ -65,7 +65,8 @@ func IngestDocuments(ctx context.Context, opts Options) (Result, error) {
 	if err != nil {
 		return Result{}, err
 	}
-	defer writer.Abort() // no-op after a successful Finalize; cleans the temp DB on any early return
+	writer.EmbeddingModel = opts.EmbedModel // the loader refuses an unstamped snapshot
+	defer writer.Abort()                    // no-op after a successful Finalize; cleans the temp DB on any early return
 
 	// Stream in doc-batches: normalize + chunk (+ figures) a batch, embed it concurrently, write it, then
 	// release it before the next batch. This keeps memory bounded regardless of corpus size (40k+ emails)

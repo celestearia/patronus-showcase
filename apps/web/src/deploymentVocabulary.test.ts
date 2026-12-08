@@ -16,6 +16,7 @@ type VocabularyJSON = {
   product_family: { name: string; descriptor: string };
   consumable: { name: string };
   ticket_system: { record_noun: string };
+  examples?: { starters?: { label: string; prompt: string }[]; plain_words?: string[] };
 };
 type InstrumentsJSON = {
   families: { name: string; members: string[] }[];
@@ -74,6 +75,25 @@ describe("deploymentVocabulary (generated)", () => {
     const flowLine = members.filter((i) => i.flow_line);
     const expected = (flowLine.length > 0 ? flowLine : members).map((i) => i.name);
     expect(deployment.exampleInstruments).toEqual(expected);
+  });
+
+  // The suggested questions are domain content: declared by the deployment and carried over verbatim, or built
+  // from its instruments when it declares none. Either way no chip or hint may be blank.
+  it("carries the declared starters and plain-words examples, or builds them from the instruments", () => {
+    const declared = vocabularyJSON.examples;
+    if (declared?.starters) {
+      expect(deployment.starters).toEqual(declared.starters);
+    } else {
+      expect(deployment.starters).toHaveLength(3);
+      expect(deployment.starters[0].label).toContain(deployment.exampleInstruments[0]);
+    }
+    if (declared?.plain_words) {
+      expect(deployment.plainWords).toEqual(declared.plain_words);
+    }
+    expect(deployment.plainWords).toHaveLength(2);
+    for (const text of [...deployment.starters.flatMap((s) => [s.label, s.prompt]), ...deployment.plainWords]) {
+      expect(text.trim()).not.toBe("");
+    }
   });
 
   it("offers at least two instruments, which the follow-up example needs", () => {
